@@ -4,16 +4,19 @@ import { UNIT_TYPES } from './data.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './movement.js';
 
 const DEPTH = {
-	ground: 1,
-	whiteSelection: 2,
-	redSelection: 3,
-	units: 4,
-	panel: 5,
-	hud: 6,
-	controls: 7,
-	window: 10,
-	windowContent: 11,
+	panel: 1,
+	ground: 2,
+	whiteSelection: 3,
+	redSelection: 4,
+	units: 100,
+	hud: 201,
+	controls: 202,
+	window: 205,
+	windowContent: 206,
 };
+
+const UNIT_SCALE = 0.5;
+const BOARD_OFFSET_Y = 100;
 
 export class GameScene extends Phaser.Scene {
 	constructor() {
@@ -103,7 +106,7 @@ export class GameScene extends Phaser.Scene {
 				const tile = this.sprite(
 					asset,
 					this.model.tileSize / 2 + x * this.model.tileSize,
-					this.model.tileSize / 2 + y * this.model.tileSize,
+					this.cellPositionY(y),
 					DEPTH.ground,
 				);
 				tile.setInteractive().on('pointerdown', () => this.handleTileClick(x, y));
@@ -123,7 +126,7 @@ export class GameScene extends Phaser.Scene {
 					const sprite = this.sprite(
 						asset,
 						this.cellPosition(x),
-						this.cellPosition(y),
+						this.cellPositionY(y),
 						depth,
 					).setVisible(false);
 					target.set(`${x}:${y}`, sprite);
@@ -137,18 +140,20 @@ export class GameScene extends Phaser.Scene {
 			const sprite = this.sprite(
 				this.model.getAsset(unit),
 				this.cellPosition(unit.x),
-				this.cellPosition(unit.y),
-				DEPTH.units,
-			);
+				this.unitPositionY(unit.y),
+				this.unitDepth(this.unitPositionY(unit.y)),
+			).setOrigin(0.5, 1).setScale(UNIT_SCALE);
 			this.unitSprites.set(unit.id, sprite);
 		}
 	}
 
 	drawHud() {
+		this.sprite('ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
+		this.sprite('ui/logo.png', 272, BOARD_OFFSET_Y / 2 - 80, DEPTH.panel).setScale(0.6);
 		this.sprite('ui/panel.png', 272, 645, DEPTH.panel);
 		this.hudMonitors = [
-			this.drawHudMonitor(50, 600),
-			this.drawHudMonitor(350, 600),
+			this.drawHudMonitor(50, 600 + BOARD_OFFSET_Y),
+			this.drawHudMonitor(350, 600 + BOARD_OFFSET_Y),
 		];
 		this.updateHud();
 	}
@@ -156,11 +161,11 @@ export class GameScene extends Phaser.Scene {
 	drawHudMonitor(x, y) {
 		const monitor = {
 			icons: UNIT_TYPES.map((type) => this.sprite(
-				type.icon,
+				`units/icons/ico${type.unitId}.png`,
 				x,
 				y,
 				DEPTH.hud,
-			).setVisible(false)),
+			).setScale(0.5).setVisible(false)),
 			text: this.add.text(x + 45, y - 45, '', {
 				color: '#000000',
 				fontFamily: 'Arial',
@@ -305,7 +310,7 @@ export class GameScene extends Phaser.Scene {
 
 	showMonitor(monitor, unit) {
 		const type = this.model.getType(unit);
-		monitor.icons[unit.typeId].setVisible(true);
+		monitor.icons[unit.unitId - 1].setVisible(true);
 		monitor.text.setText(`${type.name}\nMOVE:\n${type.movement}`);
 		monitor.text.setVisible(true);
 	}
@@ -351,12 +356,14 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	tweenUnit(unit, onComplete) {
+		const sprite = this.unitSprites.get(unit.id);
 		this.tweens.add({
-			targets: this.unitSprites.get(unit.id),
+			targets: sprite,
 			x: this.cellPosition(unit.x),
-			y: this.cellPosition(unit.y),
+			y: this.unitPositionY(unit.y),
 			duration: 500,
 			ease: 'Linear',
+			onUpdate: () => sprite.setDepth(this.unitDepth(sprite.y)),
 			onComplete,
 		});
 	}
@@ -379,5 +386,17 @@ export class GameScene extends Phaser.Scene {
 
 	cellPosition(cell) {
 		return this.model.tileSize / 2 + cell * this.model.tileSize;
+	}
+
+	cellPositionY(cell) {
+		return this.cellPosition(cell) + BOARD_OFFSET_Y;
+	}
+
+	unitPositionY(cell) {
+		return this.cellPositionY(cell) + this.model.tileSize / 2;
+	}
+
+	unitDepth(positionY) {
+		return DEPTH.units + positionY / this.model.tileSize;
 	}
 }

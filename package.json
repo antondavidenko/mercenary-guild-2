@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sheets": "node scripts/build-spritesheets.js",
+    "units": "node scripts/build-unit-assets.js",
     "predev": "npm run sheets",
     "dev": "vite --open /public/index.html",
     "prebuild": "npm run sheets",

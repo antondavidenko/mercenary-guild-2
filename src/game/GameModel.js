@@ -1,4 +1,4 @@
-import { LEVELS, TEAM_BY_ASSET, TYPE_BY_ASSET, UNIT_ASSETS, UNIT_TYPES } from './data.js';
+import { LEVELS, UNIT_TYPES } from './data.js';
 
 export class GameModel {
 	constructor(levelId = 0, random = Math.random) {
@@ -27,9 +27,8 @@ export class GameModel {
 				: { x: placement.x, y: placement.y };
 			const unit = {
 				id: index + 1,
-				assetId: placement.assetId,
-				typeId: TYPE_BY_ASSET[placement.assetId],
-				teamId: TEAM_BY_ASSET[placement.assetId],
+				unitId: placement.unitId,
+				teamId: placement.teamId,
 				x: position.x,
 				y: position.y,
 				alive: true,
@@ -63,11 +62,12 @@ export class GameModel {
 	}
 
 	getAsset(unit) {
-		return UNIT_ASSETS[unit.assetId];
+		const team = unit.teamId === 0 ? 'blue' : 'red';
+		return `units/${team}/${team}${unit.unitId}.png`;
 	}
 
 	getType(unit) {
-		return UNIT_TYPES[unit.typeId];
+		return UNIT_TYPES[unit.unitId - 1];
 	}
 
 	canOccupy(unit, x, y) {

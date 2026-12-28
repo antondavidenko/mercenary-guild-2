@@ -7,8 +7,11 @@ test('loads the first level and keeps unit coordinates in the field', () => {
 	const model = new GameModel();
 
 	assert.equal(model.units.length, 4);
-	assert.equal(model.getUnitAt(2, 3)?.assetId, 5);
+	assert.equal(model.getUnitAt(2, 3)?.unitId, 2);
 	assert.equal(model.getUnitAt(5, 2)?.teamId, 1);
+	assert.equal(model.getUnitAt(5, 2)?.unitId, 1);
+	assert.equal(model.getAsset(model.getUnitAt(2, 3)), 'units/blue/blue2.png');
+	assert.equal(model.getAsset(model.getUnitAt(5, 2)), 'units/red/red1.png');
 });
 
 test('calculates movement areas for each movement type', () => {

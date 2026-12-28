@@ -32,128 +32,128 @@
 	"units": {
 		"units/blue/blue1.png": {
 			"sx": 1,
-			"sy": 151,
-			"tileW": 68,
-			"tileH": 68,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/blue/blue2.png": {
-			"sx": 73,
-			"sy": 151,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 141,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/blue/blue3.png": {
-			"sx": 145,
-			"sy": 151,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 1,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/blue/blue4.png": {
-			"sx": 217,
-			"sy": 151,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 141,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/blue/blue5.png": {
-			"sx": 223,
+			"sx": 281,
 			"sy": 1,
-			"tileW": 68,
-			"tileH": 68,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/blue/blue6.png": {
-			"sx": 223,
-			"sy": 73,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 281,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/icons/ico1.png": {
-			"sx": 1,
+			"sx": 561,
 			"sy": 1,
-			"tileW": 70,
-			"tileH": 71,
+			"tileW": 140,
+			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico2.png": {
-			"sx": 75,
-			"sy": 1,
-			"tileW": 70,
-			"tileH": 71,
+			"sx": 561,
+			"sy": 145,
+			"tileW": 140,
+			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico3.png": {
-			"sx": 1,
-			"sy": 76,
-			"tileW": 70,
-			"tileH": 71,
+			"sx": 561,
+			"sy": 289,
+			"tileW": 140,
+			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico4.png": {
-			"sx": 75,
-			"sy": 76,
-			"tileW": 70,
-			"tileH": 71,
+			"sx": 561,
+			"sy": 433,
+			"tileW": 140,
+			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico5.png": {
-			"sx": 149,
-			"sy": 1,
-			"tileW": 70,
-			"tileH": 71,
+			"sx": 561,
+			"sy": 577,
+			"tileW": 140,
+			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico6.png": {
-			"sx": 149,
-			"sy": 76,
-			"tileW": 70,
-			"tileH": 71,
+			"sx": 1,
+			"sy": 625,
+			"tileW": 140,
+			"tileH": 140,
 			"cols": 1
 		},
 		"units/red/red1.png": {
 			"sx": 1,
-			"sy": 223,
-			"tileW": 68,
-			"tileH": 68,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/red/red2.png": {
-			"sx": 73,
-			"sy": 223,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 141,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/red/red3.png": {
-			"sx": 145,
-			"sy": 223,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 281,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/red/red4.png": {
-			"sx": 217,
-			"sy": 223,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 421,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/red/red5.png": {
-			"sx": 295,
-			"sy": 1,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 421,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/red/red6.png": {
-			"sx": 295,
-			"sy": 73,
-			"tileW": 68,
-			"tileH": 68,
+			"sx": 421,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		}
 	},
