@@ -5,7 +5,8 @@ import sharp from 'sharp';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const unitsDir = join(projectRoot, 'assets/images/units');
-const sourcePath = join(unitsDir, 'source/concept-lineup.png');
+const iconSourcePath = join(unitsDir, 'source/concept-lineup.png');
+const spriteSourcePath = join(unitsDir, 'source/concept-lineup-isometric.png');
 const spriteWidth = 136;
 const tileHeight = 136;
 const spriteHeight = tileHeight + 68;
@@ -16,7 +17,7 @@ const portraitCropOverrides = {
 	6: { centerRatio: 0.43, size: 140, topOffset: 25 },
 };
 
-async function findCharacterBounds() {
+async function findCharacterBounds(sourcePath) {
 	const { data, info } = await sharp(sourcePath)
 		.ensureAlpha()
 		.raw()
@@ -64,7 +65,7 @@ async function findCharacterBounds() {
 	});
 }
 
-async function extractRegion(region) {
+async function extractRegion(sourcePath, region) {
 	return sharp(sourcePath)
 		.extract(region)
 		.png()
@@ -103,7 +104,7 @@ async function makeSprite(input, scale) {
 		top,
 	};
 	const shadow = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${spriteWidth}" height="${spriteHeight}">
-		<ellipse cx="${spriteWidth / 2}" cy="${spriteHeight - groundInset + 1}" rx="${Math.max(40, Math.round(metadata.width * 0.42))}" ry="10" fill="#111827" opacity=".45"/>
+		<ellipse cx="${spriteWidth / 2}" cy="${spriteHeight - groundInset - 20}" rx="${Math.max(40, Math.round(metadata.width * 0.42))}" ry="25" fill="#111827" opacity=".45"/>
 	</svg>`);
 
 	const sprite = await sharp({
@@ -160,13 +161,16 @@ for (const directory of ['blue', 'red', 'icons']) {
 	await mkdir(join(unitsDir, directory), { recursive: true });
 }
 
-const characterBounds = await findCharacterBounds();
-const characters = await Promise.all(characterBounds.map(extractRegion));
-const portraits = await Promise.all(characterBounds.map((bounds, index) => {
+const characterBounds = await findCharacterBounds(spriteSourcePath);
+const portraitBounds = await findCharacterBounds(iconSourcePath);
+const characters = await Promise.all(
+	characterBounds.map(bounds => extractRegion(spriteSourcePath, bounds)),
+);
+const portraits = await Promise.all(portraitBounds.map((bounds, index) => {
 	const override = portraitCropOverrides[index + 1];
 	const size = override?.size ?? Math.min(190, Math.round(bounds.width * 0.8));
 	const centerRatio = override?.centerRatio ?? 0.5;
-	return extractRegion({
+	return extractRegion(iconSourcePath, {
 		left: Math.round(bounds.left + bounds.width * centerRatio - size / 2),
 		top: Math.max(0, bounds.top + (override?.topOffset ?? 0)),
 		width: size,
