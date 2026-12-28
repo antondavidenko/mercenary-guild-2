@@ -14,12 +14,12 @@ var TileSelectionManager = function(_setTileManager)
 		this.hideRedTiles();
 	}
 //---------- HELPERS FACTORY ------------------------------------------------------------
-	this.initWhiteTiles = function() { _whiteTiles = initTiles("selection_white.png", gameView.zFieldLightWhite); }
+	this.initWhiteTiles = function() { _whiteTiles = initTiles("field/selection_white.png", gameView.zFieldLightWhite); }
 	this.hideWhiteTiles = function() { hideTiles(_whiteTiles); }
 	this.selectOneWhiteTile = function(setX, setY) { selectOneTile(_whiteTiles, setX, setY); }
 	this.selectArrayWhiteTile = function(selectArray) { selectArrayTile(_whiteTiles, selectArray); }
 	
-	this.initRedTiles = function() { _redTiles = initTiles("selection_red.png", gameView.zFieldLightRed); }	
+	this.initRedTiles = function() { _redTiles = initTiles("field/selection_red.png", gameView.zFieldLightRed); }	
 	this.hideRedTiles = function() { hideTiles(_redTiles); }	
 	this.selectOneRedTile = function(setX, setY) { selectOneTile(_redTiles, setX, setY); }
 	this.selectArrayRedTile = function(selectArray) { selectArrayTile(_redTiles, selectArray); }	

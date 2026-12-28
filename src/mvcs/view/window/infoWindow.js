@@ -12,8 +12,8 @@ var InfoWindow = function()
 	this.drawWindow = function()
 	{
 		_text = gameView.createText(" ", 275*gameModel.scaleFactor, 330*gameModel.scaleFactor, gameView.zWindowText);
-		_bg = gameView.createSprite("window_small.png", 272*gameModel.scaleFactor, 400*gameModel.scaleFactor, gameView.zWindow);
-		_logo = gameView.createSprite("logo.png", 272*gameModel.scaleFactor, 150*gameModel.scaleFactor, gameView.zWindowText);
+		_bg = gameView.createSprite("ui/window_small.png", 272*gameModel.scaleFactor, 400*gameModel.scaleFactor, gameView.zWindow);
+		_logo = gameView.createSprite("ui/logo.png", 272*gameModel.scaleFactor, 150*gameModel.scaleFactor, gameView.zWindowText);
 		_logo.p.scale = _logo.p.scale*0.8;
 	}
 	

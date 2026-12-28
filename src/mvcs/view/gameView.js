@@ -64,7 +64,7 @@ var GameView = function()
 	this.createButton = function(label, x, y, setCallback, zImage, zText)
 	{
 		var button = new Q.UiButton({ x:x*gameModel.scaleFactor, y:y*gameModel.scaleFactor, scale:gameModel.scaleFactor, z:zImage, callback:setCallback});
-		button.p.asset="button.png";
+		button.p.asset="ui/button.png";
 		_stage.insert(button);	
 		
 		var text = new Q.UI.Text({ 
@@ -119,7 +119,7 @@ var GameView = function()
 		this._infoWindow.hideWindow();
 		var btn1 = this.createButton("RESTART", 136, 778, this.touchOnReset, this.zHudButtons, this.zHudButtonsText);
 		var btn2 = this.createButton("LEVELS", 408, 778, this.touchOnLevelSelect, this.zHudButtons, this.zHudButtonsText);
-		var bg = this.createSprite("panel.png", 272, 645, this.zInfopanel);
+		var bg = this.createSprite("ui/panel.png", 272, 645, this.zInfopanel);
 		this._tileManager.drawField(Q, _stage, levelId, levelId==4);		
 		this._hudView.drawHud(Q, _stage);
 	}

@@ -16,7 +16,7 @@ var MissionSelectWindow = function()
 		_btn3 = gameView.createButton("LEVEL 3", 290, 170+65*2, this.touchOnLevel3, gameView.zWindowButton, gameView.zWindowText);
 		_btn4 = gameView.createButton("LEVEL 4", 290, 170+65*3, this.touchOnLevel4, gameView.zWindowButton, gameView.zWindowText);
 		_btn5 = gameView.createButton("LEVEL 5", 290, 170+65*4, this.touchOnLevel5, gameView.zWindowButton, gameView.zWindowText);
-		_bg = gameView.createSprite("window.png", 272, 300, gameView.zWindow);
+		_bg = gameView.createSprite("ui/window.png", 272, 300, gameView.zWindow);
 	}
 
 	this.touchOnLevel1 = function()

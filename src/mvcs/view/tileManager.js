@@ -30,10 +30,10 @@ var TileManager = function()
 				
 				if (count%2)
 				{
-					tile.p.asset="ground_w.png";
+					tile.p.asset="field/ground_w.png";
 					tile.p.z = gameView.zField - 1;
 				} else {
-					tile.p.asset="ground_b.png";
+					tile.p.asset="field/ground_b.png";
 				}
 				count++;
 				
