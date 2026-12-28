@@ -6,11 +6,11 @@ new Phaser.Game({
 	parent: 'gameContainer',
 	width: 550,
 	height: 810,
+	resolution: Math.min(window.devicePixelRatio || 1, 2),
 	backgroundColor: '#b8a878',
-	pixelArt: true,
 	render: {
-		antialias: false,
-		roundPixels: true,
+		antialias: true,
+		roundPixels: false,
 	},
 	scale: {
 		mode: Phaser.Scale.FIT,
