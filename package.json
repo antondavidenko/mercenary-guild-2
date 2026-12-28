@@ -9,10 +9,11 @@
     "dev": "vite --open /public/index.html",
     "prebuild": "npm run sheets",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test"
   },
   "dependencies": {
-    "jquery": "^3.7.1"
+    "phaser": "^3.90.0"
   },
   "devDependencies": {
     "maxrects-packer": "^3.0.0",

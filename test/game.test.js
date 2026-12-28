@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GameModel } from '../src/game/GameModel.js';
+import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
+
+test('loads the first level and keeps unit coordinates in the field', () => {
+	const model = new GameModel();
+
+	assert.equal(model.units.length, 4);
+	assert.equal(model.getUnitAt(2, 3)?.assetId, 5);
+	assert.equal(model.getUnitAt(5, 2)?.teamId, 1);
+});
+
+test('calculates movement areas for each movement type', () => {
+	assert.deepEqual(calculateMovementArea(0, 0, 'cell1'), [
+		{ x: 0, y: 1 },
+		{ x: 1, y: 0 },
+	]);
+	assert.equal(calculateMovementArea(3, 3, 'lines').length, 14);
+	assert.equal(calculateMovementArea(0, 0, 'diagonals').length, 7);
+	assert.equal(calculateMovementArea(3, 3, 'cell3').length, 24);
+});
+
+test('moves and captures units without leaving stale field cells', () => {
+	const model = new GameModel();
+	const player = model.getUnitAt(2, 3);
+	const enemy = model.getUnitAt(5, 3);
+
+	assert.equal(isMoveAllowed(model, player, 4, 3), true);
+	model.captureUnit(enemy);
+	model.moveUnit(player, 5, 3);
+
+	assert.equal(model.getUnitAt(2, 3), null);
+	assert.equal(model.getUnitAt(5, 3), player);
+	assert.equal(enemy.alive, false);
+});
+
+test('CPU chooses a legal step toward a player unit', () => {
+	const model = new GameModel();
+	const move = calculateCpuMove(model);
+
+	assert.ok(move);
+	assert.equal(move.unit.teamId, 1);
+	assert.equal(isMoveAllowed(model, move.unit, move.x, move.y), true);
+});
+
+test('random level places every unit in a unique field cell', () => {
+	const model = new GameModel(4, () => 0);
+	const occupied = model.units.map((unit) => `${unit.x}:${unit.y}`);
+
+	assert.equal(new Set(occupied).size, model.units.length);
+	assert.equal(model.units.length, 19);
+});

@@ -1,0 +1,383 @@
+import Phaser from 'phaser';
+import { GameModel } from './GameModel.js';
+import { UNIT_TYPES } from './data.js';
+import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './movement.js';
+
+const DEPTH = {
+	ground: 1,
+	whiteSelection: 2,
+	redSelection: 3,
+	units: 4,
+	panel: 5,
+	hud: 6,
+	controls: 7,
+	window: 10,
+	windowContent: 11,
+};
+
+export class GameScene extends Phaser.Scene {
+	constructor() {
+		super('game');
+		this.currentLevel = 0;
+		this.locked = false;
+	}
+
+	init(data) {
+		this.currentLevel = data.levelId ?? 0;
+		this.locked = false;
+	}
+
+	preload() {
+		const loader = document.querySelector('#loaderHolder');
+		if (loader) loader.style.display = 'block';
+
+		this.load.json('sheets-data', 'spritesheets/sheets.json');
+		for (const name of ['field', 'units', 'ui']) {
+			this.load.image(`${name}-sheet`, `spritesheets/${name}.png`);
+		}
+
+		this.load.on('progress', (progress) => {
+			const completed = Math.ceil(progress * 10);
+			for (let index = 1; index <= 10; index += 1) {
+				const active = document.querySelector(`#p${index}active`);
+				const inactive = document.querySelector(`#p${index}pasive`);
+				active?.style.setProperty('display', index <= completed ? 'block' : 'none');
+				inactive?.style.setProperty('display', index > completed ? 'block' : 'none');
+			}
+		});
+	}
+
+	create() {
+		this.registerAtlasFrames();
+		this.model = new GameModel(this.currentLevel);
+		this.unitSprites = new Map();
+		this.whiteSelections = new Map();
+		this.redSelections = new Map();
+		this.drawLevel();
+		this.hideLoader();
+	}
+
+	registerAtlasFrames() {
+		const definitions = this.cache.json.get('sheets-data');
+		for (const [sheetName, frames] of Object.entries(definitions)) {
+			const texture = this.textures.get(`${sheetName}-sheet`);
+			for (const [alias, frame] of Object.entries(frames)) {
+				if (!texture.has(alias)) {
+					texture.add(alias, 0, frame.sx, frame.sy, frame.tileW, frame.tileH);
+				}
+			}
+		}
+	}
+
+	sprite(asset, x, y, depth, sheetName = this.sheetFor(asset)) {
+		return this.add.image(x, y, `${sheetName}-sheet`, asset).setDepth(depth);
+	}
+
+	sheetFor(asset) {
+		if (asset.startsWith('field/')) return 'field';
+		if (asset.startsWith('units/')) return 'units';
+		return 'ui';
+	}
+
+	drawLevel() {
+		this.children.removeAll(true);
+		this.unitSprites.clear();
+		this.whiteSelections.clear();
+		this.redSelections.clear();
+
+		this.drawBoard();
+		this.drawSelections();
+		this.drawUnits();
+		this.drawHud();
+		this.drawControls();
+		this.drawWindows();
+	}
+
+	drawBoard() {
+		let count = 0;
+		for (let y = 0; y < this.model.fieldHeight; y += 1) {
+			for (let x = 0; x < this.model.fieldWidth; x += 1) {
+				const asset = count % 2
+					? 'field/ground_w.png'
+					: 'field/ground_b.png';
+				const tile = this.sprite(
+					asset,
+					this.model.tileSize / 2 + x * this.model.tileSize,
+					this.model.tileSize / 2 + y * this.model.tileSize,
+					DEPTH.ground,
+				);
+				tile.setInteractive().on('pointerdown', () => this.handleTileClick(x, y));
+				count += 1;
+			}
+			count += 1;
+		}
+	}
+
+	drawSelections() {
+		for (const [asset, target, depth] of [
+			['field/selection_white.png', this.whiteSelections, DEPTH.whiteSelection],
+			['field/selection_red.png', this.redSelections, DEPTH.redSelection],
+		]) {
+			for (let x = 0; x < this.model.fieldWidth; x += 1) {
+				for (let y = 0; y < this.model.fieldHeight; y += 1) {
+					const sprite = this.sprite(
+						asset,
+						this.cellPosition(x),
+						this.cellPosition(y),
+						depth,
+					).setVisible(false);
+					target.set(`${x}:${y}`, sprite);
+				}
+			}
+		}
+	}
+
+	drawUnits() {
+		for (const unit of this.model.units) {
+			const sprite = this.sprite(
+				this.model.getAsset(unit),
+				this.cellPosition(unit.x),
+				this.cellPosition(unit.y),
+				DEPTH.units,
+			);
+			this.unitSprites.set(unit.id, sprite);
+		}
+	}
+
+	drawHud() {
+		this.sprite('ui/panel.png', 272, 645, DEPTH.panel);
+		this.hudMonitors = [
+			this.drawHudMonitor(50, 600),
+			this.drawHudMonitor(350, 600),
+		];
+		this.updateHud();
+	}
+
+	drawHudMonitor(x, y) {
+		const monitor = {
+			icons: UNIT_TYPES.map((type) => this.sprite(
+				type.icon,
+				x,
+				y,
+				DEPTH.hud,
+			).setVisible(false)),
+			text: this.add.text(x + 45, y - 45, '', {
+				color: '#000000',
+				fontFamily: 'Arial',
+				fontSize: '18px',
+				fontStyle: 'bold',
+				lineSpacing: 2,
+			}).setOrigin(0, 0).setDepth(DEPTH.hud),
+		};
+		monitor.text.setVisible(false);
+		return monitor;
+	}
+
+	drawControls() {
+		this.createButton('RESTART', 136, 778, () => this.restartLevel());
+		this.createButton('LEVELS', 408, 778, () => {
+			this.infoWindow.setVisible(false);
+			this.missionWindow.setVisible(!this.missionWindow.visible);
+		});
+	}
+
+	createButton(label, x, y, callback) {
+		const button = this.sprite('ui/button.png', x, y, DEPTH.controls)
+			.setInteractive({ useHandCursor: true });
+		const text = this.add.text(x, y, label, {
+			color: '#000000',
+			fontFamily: 'Arial',
+			fontSize: '18px',
+			fontStyle: 'bold',
+		}).setOrigin(0.5).setDepth(DEPTH.controls + 1);
+
+		button.on('pointerdown', callback);
+		button.on('pointerover', () => button.setTint(0xeeeeee));
+		button.on('pointerout', () => button.clearTint());
+		return { button, text };
+	}
+
+	drawWindows() {
+		this.missionWindow = this.drawMissionWindow();
+		this.missionWindow.setVisible(false);
+		this.infoWindow = this.drawInfoWindow();
+		this.infoWindow.setVisible(false);
+	}
+
+	drawMissionWindow() {
+		const items = [this.sprite('ui/window.png', 272, 300, DEPTH.window)];
+		for (let index = 0; index < 5; index += 1) {
+			const button = this.createButton(
+				`LEVEL ${index + 1}`,
+				290,
+				170 + index * 65,
+				() => this.scene.restart({ levelId: index }),
+			);
+			button.button.setDepth(DEPTH.windowContent);
+			button.text.setDepth(DEPTH.windowContent + 1);
+			items.push(button.button, button.text);
+		}
+		return this.add.container(0, 0, items).setDepth(DEPTH.window);
+	}
+
+	drawInfoWindow() {
+		const background = this.sprite('ui/window_small.png', 272, 400, DEPTH.window);
+		const logo = this.sprite('ui/logo.png', 272, 150, DEPTH.windowContent).setScale(0.8);
+		const text = this.add.text(270, 330, '', {
+			align: 'center',
+			color: '#000000',
+			fontFamily: 'Arial',
+			fontSize: '18px',
+			fontStyle: 'bold',
+			lineSpacing: 4,
+			wordWrap: { width: 320 },
+		}).setOrigin(0.5, 0).setDepth(DEPTH.windowContent);
+		const container = this.add.container(0, 0, [background, logo, text]).setDepth(DEPTH.window);
+		container.message = text;
+		return container;
+	}
+
+	handleTileClick(x, y) {
+		if (this.locked || this.missionWindow.visible || this.infoWindow.visible) return;
+
+		const clickedUnit = this.model.getUnitAt(x, y);
+		const selected = this.model.selectedUnit;
+		if (selected && selected.x === x && selected.y === y) {
+			this.model.selectedUnit = null;
+			this.clearSelections();
+			this.updateHud();
+			return;
+		}
+
+		if (selected && (!clickedUnit || clickedUnit.teamId === 1)
+			&& isMoveAllowed(this.model, selected, x, y)) {
+			this.movePlayerUnit(selected, x, y, clickedUnit);
+			return;
+		}
+
+		if (!selected && clickedUnit?.teamId === 0) {
+			this.model.selectedUnit = clickedUnit;
+		}
+
+		this.showSelections(clickedUnit);
+		this.updateHud(clickedUnit);
+	}
+
+	showSelections(targetUnit) {
+		this.clearSelections();
+		const selected = this.model.selectedUnit;
+		if (selected) this.showSelectionArea(
+			this.whiteSelections,
+			calculateMovementArea(selected.x, selected.y, this.model.getType(selected).movementId),
+		);
+		if (targetUnit && targetUnit.id !== selected?.id) this.showSelectionArea(
+			this.redSelections,
+			calculateMovementArea(
+				targetUnit.x,
+				targetUnit.y,
+				this.model.getType(targetUnit).movementId,
+			),
+		);
+	}
+
+	showSelectionArea(collection, cells) {
+		for (const cell of cells) collection.get(`${cell.x}:${cell.y}`)?.setVisible(true);
+	}
+
+	clearSelections() {
+		for (const collection of [this.whiteSelections, this.redSelections]) {
+			for (const sprite of collection.values()) sprite.setVisible(false);
+		}
+	}
+
+	updateHud(hoveredUnit = null) {
+		for (const monitor of this.hudMonitors) {
+			for (const icon of monitor.icons) icon.setVisible(false);
+			monitor.text.setVisible(false);
+		}
+
+		const selected = this.model.selectedUnit;
+		if (selected) this.showMonitor(this.hudMonitors[0], selected);
+		if (hoveredUnit && hoveredUnit.id !== selected?.id) {
+			this.showMonitor(this.hudMonitors[selected ? 1 : 0], hoveredUnit);
+		}
+	}
+
+	showMonitor(monitor, unit) {
+		const type = this.model.getType(unit);
+		monitor.icons[unit.typeId].setVisible(true);
+		monitor.text.setText(`${type.name}\nMOVE:\n${type.movement}`);
+		monitor.text.setVisible(true);
+	}
+
+	movePlayerUnit(unit, x, y, targetUnit) {
+		this.locked = true;
+		if (targetUnit) {
+			this.model.captureUnit(targetUnit);
+			this.unitSprites.get(targetUnit.id)?.setVisible(false);
+		}
+		this.model.moveUnit(unit, x, y);
+		this.model.selectedUnit = null;
+		this.clearSelections();
+		this.updateHud();
+		this.tweenUnit(unit, () => this.makeCpuMove());
+	}
+
+	makeCpuMove() {
+		if (this.model.getUnitsByTeam(1).length === 0) {
+			this.showInfo('CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another');
+			return;
+		}
+
+		const move = calculateCpuMove(this.model);
+		if (!move) {
+			this.showInfo('CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another');
+			return;
+		}
+
+		const targetUnit = this.model.getUnitAt(move.x, move.y);
+		if (targetUnit) {
+			this.model.captureUnit(targetUnit);
+			this.unitSprites.get(targetUnit.id)?.setVisible(false);
+		}
+		this.model.moveUnit(move.unit, move.x, move.y);
+		this.tweenUnit(move.unit, () => {
+			if (this.model.getUnitsByTeam(0).length === 0) {
+				this.showInfo('You lost!\n\nRESTART - try this level again\nLEVELS - chose another');
+			} else {
+				this.locked = false;
+			}
+		});
+	}
+
+	tweenUnit(unit, onComplete) {
+		this.tweens.add({
+			targets: this.unitSprites.get(unit.id),
+			x: this.cellPosition(unit.x),
+			y: this.cellPosition(unit.y),
+			duration: 500,
+			ease: 'Linear',
+			onComplete,
+		});
+	}
+
+	showInfo(message) {
+		this.locked = false;
+		this.missionWindow.setVisible(false);
+		this.infoWindow.message.setText(message);
+		this.infoWindow.setVisible(true);
+	}
+
+	restartLevel() {
+		this.scene.restart({ levelId: this.currentLevel });
+	}
+
+	hideLoader() {
+		const holder = document.querySelector('#loaderHolder');
+		if (holder) holder.style.display = 'none';
+	}
+
+	cellPosition(cell) {
+		return this.model.tileSize / 2 + cell * this.model.tileSize;
+	}
+}

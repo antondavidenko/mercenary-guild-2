@@ -1,9 +1,20 @@
-import $ from 'jquery';
-import legacyGameSource from 'virtual:legacy-game';
+import Phaser from 'phaser';
+import { GameScene } from './game/GameScene.js';
 
-window.$ = window.jQuery = $;
-
-const legacyScript = document.createElement('script');
-legacyScript.textContent = legacyGameSource;
-document.head.appendChild(legacyScript);
-legacyScript.remove();
+new Phaser.Game({
+	type: Phaser.AUTO,
+	parent: 'gameContainer',
+	width: 550,
+	height: 810,
+	backgroundColor: '#b8a878',
+	pixelArt: true,
+	render: {
+		antialias: false,
+		roundPixels: true,
+	},
+	scale: {
+		mode: Phaser.Scale.FIT,
+		autoCenter: Phaser.Scale.CENTER_BOTH,
+	},
+	scene: GameScene,
+});
