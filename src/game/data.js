@@ -1,10 +1,11 @@
 export const UNIT_TYPES = [
 	{ name: 'Knifeman', movement: '1 cell', movementId: 'cell1', icon: 'units/icons/ico1.png' },
-	{ name: 'Bowman', movement: 'horizontal and\nvertical lines', movementId: 'lines', icon: 'units/icons/ico2.png' },
+	{ name: 'Count', movement: 'up to 2 cells', movementId: 'cell2', icon: 'units/icons/ico2.png' },
 	{ name: 'Axeman', movement: 'up to 3 cells', movementId: 'cell3', icon: 'units/icons/ico3.png' },
 	{ name: 'Asasin', movement: 'diagonal lines', movementId: 'diagonals', icon: 'units/icons/ico4.png' },
-	{ name: 'Mage', movement: 'up to 6 cells', movementId: 'cell6', icon: 'units/icons/ico5.png' },
-	{ name: 'Count', movement: 'up to 2 cells', movementId: 'cell2', icon: 'units/icons/ico6.png' },
+	{ name: 'Bowman', movement: 'horizontal and\nvertical lines', movementId: 'lines', icon: 'units/icons/ico5.png' },
+	{ name: 'Mage', movement: 'up to 6 cells', movementId: 'cell6', icon: 'units/icons/ico6.png' },
+
 ];
 
 export const UNIT_ASSETS = [
