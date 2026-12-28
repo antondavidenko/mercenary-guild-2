@@ -52,34 +52,4 @@ var GameModel = function()
 
 	var _levelsList = new LevelsList();
 	this._levels = _levelsList.lists;
-	
-	this.imagesToLoadArray = [
-		"units/blue/blue1.png",
-		"units/blue/blue2.png",
-		"units/blue/blue3.png", 
-		"units/blue/blue4.png", 
-		"units/blue/blue5.png", 
-		"units/blue/blue6.png", 
-		"units/red/red1.png",
-		"units/red/red2.png",
-		"units/red/red3.png", 
-		"units/red/red4.png", 
-		"units/red/red5.png", 
-		"units/red/red6.png", 
-		"units/icons/ico1.png",
-		"units/icons/ico2.png",
-		"units/icons/ico3.png",		
-		"units/icons/ico4.png",	
-		"units/icons/ico5.png",	
-		"units/icons/ico6.png",
-		"ui/window.png",
-		"ui/window_small.png",
-		"ui/panel.png",
-		"ui/button.png",
-		"field/ground_b.png",
-		"field/ground_w.png",
-		"field/selection_red.png",
-		"field/selection_white.png",
-		"ui/logo.png"
-	];
 }

@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "sheets": "node scripts/build-spritesheets.js",
+    "predev": "npm run sheets",
     "dev": "vite --open /public/index.html",
+    "prebuild": "npm run sheets",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -12,6 +15,8 @@
     "jquery": "^3.7.1"
   },
   "devDependencies": {
+    "maxrects-packer": "^3.0.0",
+    "sharp": "^0.35.6",
     "vite": "^8.4.6"
   }
 }

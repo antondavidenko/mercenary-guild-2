@@ -15,11 +15,13 @@ export default defineConfig(({ command }) => ({
 			name: 'copy-game-images',
 			apply: 'build',
 			async closeBundle() {
-				await cp(
-					resolve(projectRoot, 'public/images'),
-					resolve(projectRoot, 'dist/images'),
-					{ recursive: true },
-				);
+				for (const folder of ['images', 'spritesheets']) {
+					await cp(
+						resolve(publicRoot, folder),
+						resolve(projectRoot, 'dist', folder),
+						{ recursive: true },
+					);
+				}
 			},
 		},
 	],

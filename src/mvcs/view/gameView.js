@@ -39,7 +39,7 @@ var GameView = function()
 
 	this.createSprite = function(asset, x, y, z)
 	{
-		var sprite = new Q.Sprite({ asset: asset, x:Math.round(x*gameModel.scaleFactor), y:Math.round(y*gameModel.scaleFactor), scale:gameModel.scaleFactor, z:z});
+		var sprite = new Q.Sprite({ sheet: asset, x:Math.round(x*gameModel.scaleFactor), y:Math.round(y*gameModel.scaleFactor), scale:gameModel.scaleFactor, z:z});
 		_stage.insert(sprite);	
 		return sprite;
 	}	
@@ -64,7 +64,7 @@ var GameView = function()
 	this.createButton = function(label, x, y, setCallback, zImage, zText)
 	{
 		var button = new Q.UiButton({ x:x*gameModel.scaleFactor, y:y*gameModel.scaleFactor, scale:gameModel.scaleFactor, z:zImage, callback:setCallback});
-		button.p.asset="ui/button.png";
+		button.p.sheet="ui/button.png";
 		_stage.insert(button);	
 		
 		var text = new Q.UI.Text({ 
@@ -95,7 +95,8 @@ var GameView = function()
 	
 		viewInit();	
 	
-		Q = Quintus().include("Sprites, Scenes, Anim, Input, Touch, UI");
+		// Empty prefixes: by default Quintus looks for images in images/ and JSON in data/.
+		Q = Quintus({ imagePath: "", dataPath: "" }).include("Sprites, Scenes, Anim, Input, Touch, UI");
 		Q.setup('gameAnimation').touch(Q.SPRITE_ALL);;
 
 		Q.scene("scene1",function(stage) 
@@ -103,12 +104,33 @@ var GameView = function()
 			_stage = stage;
 		}, { sort: true });
 		
-		Q.load( gameModel.imagesToLoadArray, function() 
+		loadSpriteSheets(function() 
 		{
 			Q.stageScene("scene1");
 			gameView.beginDraw();
 		});	
 	}	
+
+	// Registers every image from public/spritesheets under its path in assets/images.
+	function loadSpriteSheets(callback)
+	{
+		var dataFile = "spritesheets/sheets.json";
+		var imageFile = function(name) { return "spritesheets/" + name + ".png"; };
+
+		Q.load(dataFile, function() 
+		{
+			var sheets = Q.asset(dataFile);
+
+			Q.load(Object.keys(sheets).map(imageFile), function() 
+			{
+				Q._each(sheets, function(frames, name) 
+				{
+					Q._each(frames, function(options, alias) { Q.sheet(alias, imageFile(name), options); });
+				});
+				callback();
+			});
+		});
+	}
 
 	this.drawLevel = function(levelId)
 	{
