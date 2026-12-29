@@ -1,10 +1,12 @@
 import {
+	BACKGROUND_COLOR,
 	BOARD_OFFSET_Y,
 	DEPTH,
 	UNIT_OFFSET_Y,
 	UNIT_SCALE,
 	UNIT_SHADOW_OFFSET_Y,
 } from './sceneConfig.js';
+import { BASE_HEIGHT } from './sceneLayout.js';
 
 export class GameBoardView {
 	constructor(scene, model) {
@@ -29,11 +31,19 @@ export class GameBoardView {
 		const x = layout.landscape ? layout.boardX : layout.x;
 		const y = layout.landscape
 			? layout.boardY - BOARD_OFFSET_Y * layout.scale
-			: layout.y;
+			: layout.y
+				+ (BASE_HEIGHT / 2
+					- BOARD_OFFSET_Y
+					- this.model.tileSize * this.model.fieldHeight / 2
+					+ this.model.tileSize * 0.3)
+				* layout.scale;
 		this.root.setPosition(x, y).setScale(layout.scale);
 	}
 
 	drawBoard(onTileClick) {
+		this.drawBackgroundRow();
+		this.drawBackgroundGradient();
+
 		let count = 0;
 		for (let y = 0; y < this.model.fieldHeight; y += 1) {
 			for (let x = 0; x < this.model.fieldWidth; x += 1) {
@@ -49,6 +59,41 @@ export class GameBoardView {
 			}
 			count += 1;
 		}
+	}
+
+	drawBackgroundRow() {
+		for (let x = 0; x < this.model.fieldWidth; x += 1) {
+			const asset = x % 2 ? 'field/ground_b.png' : 'field/ground_w.png';
+			this.sprite(
+				asset,
+				this.cellPosition(x),
+				BOARD_OFFSET_Y - this.model.tileSize * 0.3,
+				DEPTH.ground,
+			).setDisplaySize(this.model.tileSize, this.model.tileSize * 0.6);
+		}
+	}
+
+	drawBackgroundGradient() {
+		const rowHeight = this.model.tileSize * 0.6;
+		const gradient = this.scene.add.graphics()
+			.setDepth(DEPTH.ground);
+		gradient.fillGradientStyle(
+			BACKGROUND_COLOR,
+			BACKGROUND_COLOR,
+			BACKGROUND_COLOR,
+			BACKGROUND_COLOR,
+			1,
+			1,
+			0,
+			0,
+		);
+		gradient.fillRect(
+			0,
+			BOARD_OFFSET_Y - rowHeight,
+			this.model.tileSize * this.model.fieldWidth,
+			rowHeight,
+		);
+		this.root.add(gradient);
 	}
 
 	drawSelections() {

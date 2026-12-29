@@ -1,5 +1,11 @@
 import { UNIT_TYPES } from './data.js';
 import { BOARD_OFFSET_Y, DEPTH } from './sceneConfig.js';
+import {
+	BASE_HEIGHT,
+	BASE_WIDTH,
+	LANDSCAPE_HEIGHT,
+	LANDSCAPE_HUD_Y,
+} from './sceneLayout.js';
 
 export class GameHud {
 	constructor(scene, model, {
@@ -40,11 +46,12 @@ export class GameHud {
 
 	drawMonitors() {
 		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
+		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2 + 205, DEPTH.panel);
 		this.sprite(this.top, 'ui/logo.png', 272, 44, DEPTH.panel).setScale(0.6);
 		this.sprite(this.bottom, 'ui/panel.png', 272, 645, DEPTH.panel);
 		this.monitors = [
-			this.drawMonitor(50, 600 + BOARD_OFFSET_Y),
-			this.drawMonitor(350, 600 + BOARD_OFFSET_Y),
+			this.drawMonitor(50, 665.5),
+			this.drawMonitor(350, 665.5),
 		];
 		this.update();
 	}
@@ -58,7 +65,7 @@ export class GameHud {
 				y,
 				DEPTH.hud,
 			).setScale(0.5).setVisible(false)),
-			text: this.scene.add.text(x + 45, y - 45, '', {
+			text: this.scene.add.text(x + 45, y - 27, '', {
 				color: '#000000',
 				fontFamily: 'Arial',
 				fontSize: '18px',
@@ -75,12 +82,12 @@ export class GameHud {
 		this.menuButton = this.createButton(
 			this.menuControl,
 			this.t('menu'),
-			490,
-			44,
+			440,
+			104,
 			() => this.openMenu(),
 			'unused/button_small.png',
 		);
-		this.menuButton.button.setScale(0.7);
+		this.menuButton.button.setScale(1);
 		this.menuButton.text.setFontSize(16);
 		this.restartButton = this.createButton(
 			this.overlayControls,
@@ -246,26 +253,68 @@ export class GameHud {
 	layout(layout) {
 		const { width, height } = this.scene.scale;
 		if (layout.landscape) {
-			this.top.setPosition(layout.hudX, layout.hudY).setScale(layout.hudScale);
+			const topLandscapeOffset = 0;
+			const controlsBottom = Math.max(
+				this.restartButton.button.y
+					+ this.restartButton.button.displayHeight / 2,
+				this.levelsButton.button.y
+					+ this.levelsButton.button.displayHeight / 2,
+			);
+			const bottomY = layout.hudY
+				+ (LANDSCAPE_HEIGHT - LANDSCAPE_HUD_Y - controlsBottom)
+				* layout.hudScale;
+			this.top
+				.setPosition(
+					layout.hudX,
+					layout.hudY + topLandscapeOffset * layout.hudScale,
+				)
+				.setScale(layout.hudScale);
 			this.bottom
-				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
+				.setPosition(layout.hudX, bottomY)
 				.setScale(layout.hudScale);
 			this.foreground
-				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
+				.setPosition(layout.hudX, bottomY)
 				.setScale(layout.hudScale);
 			this.overlayControls
-				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
+				.setPosition(layout.hudX, bottomY)
 				.setScale(layout.hudScale);
-			this.menuControl.setPosition(layout.hudX, layout.hudY).setScale(layout.hudScale);
+			this.menuControl
+				.setPosition(
+					layout.hudX,
+					layout.hudY + topLandscapeOffset * layout.hudScale,
+				)
+				.setScale(layout.hudScale);
 			this.layoutWindow(this.missionWindow, width, height, 300);
 			this.layoutWindow(this.menuWindow, width, height, 400);
 			this.layoutWindow(this.infoWindow, width, height, 400);
 		} else {
-			this.top.setPosition(layout.x, layout.y).setScale(layout.scale);
-			this.bottom.setPosition(layout.x, layout.y).setScale(layout.scale);
-			this.foreground.setPosition(layout.x, layout.y).setScale(layout.scale);
-			this.overlayControls.setPosition(layout.x, layout.y).setScale(layout.scale);
-			this.menuControl.setPosition(layout.x, layout.y).setScale(layout.scale);
+			const topPortraitOffset = 40;
+			const controlsBottom = Math.max(
+				this.restartButton.button.y
+					+ this.restartButton.button.displayHeight / 2,
+				this.levelsButton.button.y
+					+ this.levelsButton.button.displayHeight / 2,
+			);
+
+			const bottomOffset = BASE_HEIGHT - controlsBottom;
+			this.top
+				.setPosition(layout.x, layout.y + topPortraitOffset * layout.scale)
+				.setScale(layout.scale);
+			this.bottom
+				.setPosition(layout.x, layout.y + bottomOffset * layout.scale)
+				.setScale(layout.scale);
+			this.foreground
+				.setPosition(layout.x, layout.y + bottomOffset * layout.scale)
+				.setScale(layout.scale);
+			this.overlayControls
+				.setPosition(
+					layout.x,
+					layout.y + bottomOffset * layout.scale,
+				)
+				.setScale(layout.scale);
+			this.menuControl
+				.setPosition(layout.x, layout.y + topPortraitOffset * layout.scale)
+				.setScale(layout.scale);
 			this.missionWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.menuWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.infoWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
@@ -277,7 +326,7 @@ export class GameHud {
 	}
 
 	layoutWindow(window, width, height, anchorY) {
-		const scale = Math.min(1, width / 550, height / 810);
+		const scale = Math.min(1, width / BASE_WIDTH, height / BASE_HEIGHT);
 		window
 			.setPosition(width / 2 - 272 * scale, height / 2 - anchorY * scale)
 			.setScale(scale);

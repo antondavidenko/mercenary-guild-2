@@ -5,6 +5,7 @@ import { GameFlowController } from './GameFlowController.js';
 import { GameHud } from './GameHud.js';
 import { GameModel } from './GameModel.js';
 import { Localization, LOCALES } from './localization.js';
+import { BACKGROUND_COLOR } from './sceneConfig.js';
 import {
 	BASE_HEIGHT,
 	BASE_WIDTH,
@@ -62,7 +63,13 @@ export class GameScene extends Phaser.Scene {
 
 	create() {
 		this.children.removeAll(true);
-		this.layoutBackdrop = this.add.rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, 0xb8a878)
+		this.layoutBackdrop = this.add.rectangle(
+			0,
+			0,
+			BASE_WIDTH,
+			BASE_HEIGHT,
+			BACKGROUND_COLOR,
+		)
 			.setOrigin(0);
 		this.registerAtlasFrames();
 		this.localization.setDictionaries(Object.fromEntries(

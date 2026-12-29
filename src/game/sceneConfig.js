@@ -1,3 +1,5 @@
+export const BACKGROUND_COLOR = 0xb8a878;
+
 export const DEPTH = {
 	panel: 1,
 	ground: 2,

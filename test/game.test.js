@@ -17,7 +17,7 @@ import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/g
 import { calculateSceneLayout } from '../src/game/sceneLayout.js';
 
 test('lays out the portrait game without changing its composition', () => {
-	const layout = calculateSceneLayout(550, 810);
+	const layout = calculateSceneLayout(550, 970);
 
 	assert.equal(layout.landscape, false);
 	assert.equal(layout.scale, 1);
@@ -118,6 +118,71 @@ test('sorts board objects by depth after drawing units', () => {
 	board.create(() => {});
 
 	assert.deepEqual(sorted, ['depth']);
+});
+
+test('draws a non-interactive compressed row above the board', () => {
+	const tiles = [];
+	const gradient = {
+		depth: null,
+		colors: null,
+		rect: null,
+		setDepth(value) {
+			this.depth = value;
+			return this;
+		},
+		fillGradientStyle(...colors) {
+			this.colors = colors;
+			return this;
+		},
+		fillRect(...rect) {
+			this.rect = rect;
+			return this;
+		},
+	};
+	const board = new GameBoardView({
+		add: { graphics: () => gradient },
+	}, {
+		fieldWidth: 8,
+		fieldHeight: 8,
+		tileSize: 68,
+	});
+	board.root = { add: () => {} };
+	board.sprite = (asset, x, y, depth) => {
+		const tile = {
+			asset,
+			x,
+			y,
+			depth,
+			interactive: false,
+			setDisplaySize(width, height) {
+				this.width = width;
+				this.height = height;
+				return this;
+			},
+			setInteractive() {
+				this.interactive = true;
+				return this;
+			},
+			on() {
+				return this;
+			},
+		};
+		tiles.push(tile);
+		return tile;
+	};
+
+	board.drawBoard(() => {});
+
+	const decorativeTiles = tiles.slice(0, 8);
+	assert.equal(decorativeTiles.length, 8);
+	assert.ok(decorativeTiles.every((tile) => !tile.interactive));
+	assert.ok(decorativeTiles.every((tile) => tile.height === 40.8));
+	assert.ok(decorativeTiles.every((tile) => tile.y === 79.6));
+	assert.ok(tiles.slice(8).every((tile) => tile.interactive));
+	assert.equal(gradient.depth, 2);
+	assert.equal(gradient.colors[4], 1);
+	assert.equal(gradient.colors[7], 0);
+	assert.deepEqual(gradient.rect, [0, 59.2, 544, 40.8]);
 });
 
 test('re-sorts unit sprites while a unit changes cells', () => {

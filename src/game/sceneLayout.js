@@ -1,5 +1,5 @@
 export const BASE_WIDTH = 550;
-export const BASE_HEIGHT = 810;
+export const BASE_HEIGHT = 970;
 export const BOARD_SIZE = 544;
 export const LANDSCAPE_WIDTH = BOARD_SIZE + BASE_WIDTH;
 export const LANDSCAPE_HEIGHT = 588;
