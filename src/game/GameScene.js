@@ -16,6 +16,8 @@ const DEPTH = {
 };
 
 const UNIT_SCALE = 0.5;
+const UNIT_OFFSET_Y = -10;
+const UNIT_SHADOW_OFFSET_Y = 12;
 const BOARD_OFFSET_Y = 100;
 
 export class GameScene extends Phaser.Scene {
@@ -54,6 +56,8 @@ export class GameScene extends Phaser.Scene {
 		this.registerAtlasFrames();
 		this.model = new GameModel(this.currentLevel);
 		this.unitSprites = new Map();
+		this.unitShadows = new Map();
+		this.unitIdleTweens = new Map();
 		this.whiteSelections = new Map();
 		this.redSelections = new Map();
 		this.drawLevel();
@@ -85,6 +89,8 @@ export class GameScene extends Phaser.Scene {
 	drawLevel() {
 		this.children.removeAll(true);
 		this.unitSprites.clear();
+		this.unitShadows.clear();
+		this.unitIdleTweens.clear();
 		this.whiteSelections.clear();
 		this.redSelections.clear();
 
@@ -137,14 +143,53 @@ export class GameScene extends Phaser.Scene {
 
 	drawUnits() {
 		for (const unit of this.model.units) {
+			const x = this.cellPosition(unit.x);
+			const y = this.unitPositionY(unit.y);
+			const shadow = this.sprite(
+				'units/shadow.png',
+				x,
+				this.unitShadowY(y),
+				this.unitDepth(y) - 1,
+			).setDisplaySize(48, 24).setScale(0.65);
 			const sprite = this.sprite(
 				this.model.getAsset(unit),
-				this.cellPosition(unit.x),
-				this.unitPositionY(unit.y),
-				this.unitDepth(this.unitPositionY(unit.y)),
+				x,
+				y,
+				this.unitDepth(y),
 			).setOrigin(0.5, 1).setScale(UNIT_SCALE);
+			this.unitShadows.set(unit.id, shadow);
 			this.unitSprites.set(unit.id, sprite);
+			this.startUnitIdle(unit);
 		}
+	}
+
+	startUnitIdle(unit) {
+		const sprite = this.unitSprites.get(unit.id);
+		const duration = 1100 + unit.id * 50;
+		const delay = unit.id * 90;
+		const spriteTween = this.tweens.add({
+			targets: sprite,
+			scaleX: UNIT_SCALE * 1.01,
+			scaleY: UNIT_SCALE * 0.98,
+			duration,
+			delay,
+			ease: 'Sine.easeInOut',
+			yoyo: true,
+			repeat: -1,
+		});
+		this.unitIdleTweens.set(unit.id, [spriteTween]);
+	}
+
+	stopUnitIdle(unit) {
+		for (const tween of this.unitIdleTweens.get(unit.id) ?? []) tween.stop();
+		this.unitIdleTweens.delete(unit.id);
+		this.unitSprites.get(unit.id)?.setScale(UNIT_SCALE);
+	}
+
+	hideUnit(unit) {
+		this.stopUnitIdle(unit);
+		this.unitSprites.get(unit.id)?.setVisible(false);
+		this.unitShadows.get(unit.id)?.setVisible(false);
 	}
 
 	drawHud() {
@@ -319,7 +364,7 @@ export class GameScene extends Phaser.Scene {
 		this.locked = true;
 		if (targetUnit) {
 			this.model.captureUnit(targetUnit);
-			this.unitSprites.get(targetUnit.id)?.setVisible(false);
+			this.hideUnit(targetUnit);
 		}
 		this.model.moveUnit(unit, x, y);
 		this.model.selectedUnit = null;
@@ -343,7 +388,7 @@ export class GameScene extends Phaser.Scene {
 		const targetUnit = this.model.getUnitAt(move.x, move.y);
 		if (targetUnit) {
 			this.model.captureUnit(targetUnit);
-			this.unitSprites.get(targetUnit.id)?.setVisible(false);
+			this.hideUnit(targetUnit);
 		}
 		this.model.moveUnit(move.unit, move.x, move.y);
 		this.tweenUnit(move.unit, () => {
@@ -357,14 +402,29 @@ export class GameScene extends Phaser.Scene {
 
 	tweenUnit(unit, onComplete) {
 		const sprite = this.unitSprites.get(unit.id);
+		const shadow = this.unitShadows.get(unit.id);
+		this.stopUnitIdle(unit);
 		this.tweens.add({
 			targets: sprite,
 			x: this.cellPosition(unit.x),
 			y: this.unitPositionY(unit.y),
 			duration: 500,
 			ease: 'Linear',
-			onUpdate: () => sprite.setDepth(this.unitDepth(sprite.y)),
-			onComplete,
+			onUpdate: () => {
+				sprite.setDepth(this.unitDepth(sprite.y));
+				shadow.setDepth(this.unitDepth(shadow.y + UNIT_SHADOW_OFFSET_Y) - 1);
+			},
+		});
+		this.tweens.add({
+			targets: shadow,
+			x: this.cellPosition(unit.x),
+			y: this.unitShadowY(this.unitPositionY(unit.y)),
+			duration: 500,
+			ease: 'Linear',
+			onComplete: () => {
+				this.startUnitIdle(unit);
+				onComplete();
+			},
 		});
 	}
 
@@ -393,7 +453,11 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	unitPositionY(cell) {
-		return this.cellPositionY(cell) + this.model.tileSize / 2;
+		return this.cellPositionY(cell) + this.model.tileSize / 2 + UNIT_OFFSET_Y;
+	}
+
+	unitShadowY(positionY) {
+		return positionY - UNIT_SHADOW_OFFSET_Y;
 	}
 
 	unitDepth(positionY) {

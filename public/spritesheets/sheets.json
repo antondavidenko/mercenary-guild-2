@@ -155,6 +155,13 @@
 			"tileW": 136,
 			"tileH": 204,
 			"cols": 1
+		},
+		"units/shadow.png": {
+			"sx": 145,
+			"sy": 625,
+			"tileW": 96,
+			"tileH": 48,
+			"cols": 1
 		}
 	},
 	"ui": {

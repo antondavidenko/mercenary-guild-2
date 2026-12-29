@@ -103,9 +103,6 @@ async function makeSprite(input, scale) {
 		left,
 		top,
 	};
-	const shadow = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${spriteWidth}" height="${spriteHeight}">
-		<ellipse cx="${spriteWidth / 2}" cy="${spriteHeight - groundInset - 20}" rx="${Math.max(40, Math.round(metadata.width * 0.42))}" ry="25" fill="#111827" opacity=".45"/>
-	</svg>`);
 
 	const sprite = await sharp({
 		create: {
@@ -115,10 +112,7 @@ async function makeSprite(input, scale) {
 			background: { r: 0, g: 0, b: 0, alpha: 0 },
 		},
 	})
-		.composite([
-			{ input: shadow },
-			character,
-		])
+		.composite([character])
 		.png()
 		.toBuffer();
 
@@ -157,6 +151,19 @@ async function makeIcon(portrait) {
 		.toBuffer();
 }
 
+async function makeShadow() {
+	return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48">
+		<defs>
+			<filter id="blur" x="-30%" y="-40%" width="160%" height="180%">
+				<feGaussianBlur stdDeviation="3.5"/>
+			</filter>
+		</defs>
+		<ellipse cx="48" cy="24" rx="36" ry="16" fill="#111827" opacity=".45" filter="url(#blur)"/>
+	</svg>`))
+		.png()
+		.toBuffer();
+}
+
 for (const directory of ['blue', 'red', 'icons']) {
 	await mkdir(join(unitsDir, directory), { recursive: true });
 }
@@ -182,6 +189,8 @@ const tallestCharacterHeight = Math.max(
 );
 const characterScale = targetTallestUnitHeight / tallestCharacterHeight;
 
+await sharp(await makeShadow()).toFile(join(unitsDir, 'shadow.png'));
+
 for (let type = 1; type <= characters.length; type += 1) {
 	const character = characters[type - 1];
 	const blue = await makeSprite(character, characterScale);
@@ -195,4 +204,4 @@ for (let type = 1; type <= characters.length; type += 1) {
 	await sharp(await makeIcon(portraits[type - 1])).toFile(join(unitsDir, 'icons', `ico${type}.png`));
 }
 
-console.log('Generated six 2x unit designs with team sprites and parchment portrait icons.');
+console.log('Generated six 2x unit designs, a shadow, and parchment portrait icons.');
