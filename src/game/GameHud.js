@@ -10,6 +10,8 @@ export class GameHud {
 		isMusicEnabled,
 		isSfxEnabled,
 		playSfx,
+		localization,
+		onToggleLocale,
 	}) {
 		this.scene = scene;
 		this.model = model;
@@ -20,6 +22,8 @@ export class GameHud {
 		this.isMusicEnabled = isMusicEnabled;
 		this.isSfxEnabled = isSfxEnabled;
 		this.playSfx = playSfx;
+		this.localization = localization;
+		this.onToggleLocale = onToggleLocale;
 	}
 
 	create() {
@@ -68,31 +72,37 @@ export class GameHud {
 	}
 
 	drawControls() {
-		const menuButton = this.createButton(
+		this.menuButton = this.createButton(
 			this.menuControl,
-			'MENU',
+			this.t('menu'),
 			490,
 			44,
 			() => this.openMenu(),
 			'unused/button_small.png',
 		);
-		menuButton.button.setScale(0.7);
-		menuButton.text.setFontSize(16);
-		const restartButton = this.createButton(
+		this.menuButton.button.setScale(0.7);
+		this.menuButton.text.setFontSize(16);
+		this.restartButton = this.createButton(
 			this.overlayControls,
-			'RESTART',
+			this.t('restart'),
 			136,
 			778,
 			this.onRestart,
 		);
-		const levelsButton = this.createButton(this.overlayControls, 'LEVELS', 408, 778, () => {
-			const showMissionWindow = !this.missionWindow.visible;
-			this.infoWindow.setVisible(false);
-			this.menuWindow.setVisible(false);
-			this.missionWindow.setVisible(showMissionWindow);
-			this.windowBackdrop.setVisible(showMissionWindow);
-		});
-		for (const button of [menuButton, restartButton, levelsButton]) {
+		this.levelsButton = this.createButton(
+			this.overlayControls,
+			this.t('levels'),
+			408,
+			778,
+			() => {
+				const showMissionWindow = !this.missionWindow.visible;
+				this.infoWindow.setVisible(false);
+				this.menuWindow.setVisible(false);
+				this.missionWindow.setVisible(showMissionWindow);
+				this.windowBackdrop.setVisible(showMissionWindow);
+			},
+		);
+		for (const button of [this.menuButton, this.restartButton, this.levelsButton]) {
 			button.button.setDepth(DEPTH.overlayControls);
 			button.text.setDepth(DEPTH.overlayControls + 1);
 		}
@@ -140,28 +150,31 @@ export class GameHud {
 	drawMissionWindow() {
 		const group = this.scene.add.container(0, 0);
 		this.sprite(group, 'ui/window.png', 272, 300, DEPTH.window);
+		this.levelButtons = [];
 		for (let index = 0; index < 5; index += 1) {
 			const button = this.createButton(
 				group,
-				`LEVEL ${index + 1}`,
+				this.t('level', { number: index + 1 }),
 				290,
 				170 + index * 65,
 				() => this.onLevelChange(index),
 			);
 			button.button.setDepth(DEPTH.windowContent);
 			button.text.setDepth(DEPTH.windowContent + 1);
+			this.levelButtons.push(button);
 		}
 		return group.setDepth(DEPTH.window);
 	}
 
 	drawMenuWindow() {
 		const group = this.scene.add.container(0, 0);
-		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window);
+		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window)
+			.setScale(1, 1.25);
 		this.menuMusicButton = this.createButton(
 			group,
-			`MUSIC: ${this.isMusicEnabled() ? 'ON' : 'OFF'}`,
+			this.menuSettingLabel('music', this.isMusicEnabled()),
 			272,
-			330,
+			300,
 			() => {
 				this.onToggleMusic();
 				this.updateMenuButtons();
@@ -169,26 +182,37 @@ export class GameHud {
 		);
 		this.menuSfxButton = this.createButton(
 			group,
-			`SFX: ${this.isSfxEnabled() ? 'ON' : 'OFF'}`,
+			this.menuSettingLabel('sfx', this.isSfxEnabled()),
 			272,
-			400,
+			365,
 			() => {
 				this.onToggleSfx();
 				this.updateMenuButtons();
 			},
 		);
+		this.menuLanguageButton = this.createButton(
+			group,
+			this.t('language'),
+			272,
+			430,
+			() => {
+				this.onToggleLocale();
+				this.updateLocalizedText();
+			},
+		);
 		this.closeMenuButton = this.createButton(
 			group,
-			'CLOSE',
+			this.t('close'),
 			272,
-			470,
+			495,
 			() => this.closeMenu(),
 			'unused/button_small.png',
 		);
-    this.closeMenuButton.button.setScale(0.7);
+		this.closeMenuButton.button.setScale(0.7);
 		for (const button of [
 			this.menuMusicButton,
 			this.menuSfxButton,
+			this.menuLanguageButton,
 			this.closeMenuButton,
 		]) {
 			button.button.setDepth(DEPTH.windowContent);
@@ -275,7 +299,11 @@ export class GameHud {
 	showMonitor(monitor, unit) {
 		const type = this.model.getType(unit);
 		monitor.icons[unit.unitId - 1].setVisible(true);
-		monitor.text.setText(`${type.name}\nMOVE:\n${type.movement}`);
+		monitor.text.setText([
+			this.t(`unit.${unit.unitId}.name`),
+			`${this.t('move')}:`,
+			this.t(`movement.${type.movementId}`),
+		].join('\n'));
 		monitor.text.setVisible(true);
 	}
 
@@ -305,8 +333,33 @@ export class GameHud {
 	}
 
 	updateMenuButtons() {
-		this.menuMusicButton.text.setText(`MUSIC: ${this.isMusicEnabled() ? 'ON' : 'OFF'}`);
-		this.menuSfxButton.text.setText(`SFX: ${this.isSfxEnabled() ? 'ON' : 'OFF'}`);
+		this.menuMusicButton.text.setText(
+			this.menuSettingLabel('music', this.isMusicEnabled()),
+		);
+		this.menuSfxButton.text.setText(
+			this.menuSettingLabel('sfx', this.isSfxEnabled()),
+		);
+	}
+
+	updateLocalizedText() {
+		this.menuButton.text.setText(this.t('menu'));
+		this.restartButton.text.setText(this.t('restart'));
+		this.levelsButton.text.setText(this.t('levels'));
+		this.closeMenuButton.text.setText(this.t('close'));
+		this.menuLanguageButton.text.setText(this.t('language'));
+		for (const [index, button] of this.levelButtons.entries()) {
+			button.text.setText(this.t('level', { number: index + 1 }));
+		}
+		this.updateMenuButtons();
+		this.update();
+	}
+
+	menuSettingLabel(key, enabled) {
+		return `${this.t(key)}: ${this.t(enabled ? 'on' : 'off')}`;
+	}
+
+	t(key, replacements) {
+		return this.localization.t(key, replacements);
 	}
 
 	sprite(group, asset, x, y, depth, sheetName = this.sheetFor(asset)) {

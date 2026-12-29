@@ -4,6 +4,7 @@ import { GameBoardView } from './GameBoardView.js';
 import { GameFlowController } from './GameFlowController.js';
 import { GameHud } from './GameHud.js';
 import { GameModel } from './GameModel.js';
+import { Localization, LOCALES } from './localization.js';
 import {
 	BASE_HEIGHT,
 	BASE_WIDTH,
@@ -18,6 +19,7 @@ export class GameScene extends Phaser.Scene {
 		super('game');
 		this.currentLevel = 0;
 		this.audioController = new GameAudio(this);
+		this.localization = new Localization();
 	}
 
 	init(data) {
@@ -29,6 +31,9 @@ export class GameScene extends Phaser.Scene {
 		if (loader) loader.style.display = 'block';
 
 		this.load.json('sheets-data', 'spritesheets/sheets.json');
+		for (const locale of LOCALES) {
+			this.load.json(`locale-${locale}`, `locales/${locale}.json`);
+		}
 		for (const name of ['field', 'units', 'ui']) {
 			this.load.image(`${name}-sheet`, `spritesheets/${name}.png`);
 		}
@@ -60,6 +65,13 @@ export class GameScene extends Phaser.Scene {
 		this.layoutBackdrop = this.add.rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, 0xb8a878)
 			.setOrigin(0);
 		this.registerAtlasFrames();
+		this.localization.setDictionaries(Object.fromEntries(
+			LOCALES.map((locale) => [
+				locale,
+				this.cache.json.get(`locale-${locale}`),
+			]),
+		));
+		this.updatePageLocalization();
 		this.model = new GameModel(this.currentLevel);
 		this.board = new GameBoardView(this, this.model);
 		this.hud = new GameHud(this, this.model, {
@@ -70,12 +82,18 @@ export class GameScene extends Phaser.Scene {
 			isMusicEnabled: () => this.audioController.musicEnabled,
 			isSfxEnabled: () => this.audioController.sfxEnabled,
 			playSfx: (...args) => this.audioController.playSfx(...args),
+			localization: this.localization,
+			onToggleLocale: () => {
+				this.localization.toggleLocale();
+				this.updatePageLocalization();
+			},
 		});
 		this.flow = new GameFlowController(
 			this.model,
 			this.board,
 			this.hud,
 			this.audioController,
+			this.localization,
 		);
 
 		this.board.create((x, y) => this.flow.handleTileClick(x, y));
@@ -124,6 +142,11 @@ export class GameScene extends Phaser.Scene {
 
 	restartLevel() {
 		this.scene.restart({ levelId: this.currentLevel });
+	}
+
+	updatePageLocalization() {
+		document.documentElement.lang = this.localization.locale;
+		document.title = this.localization.t('gameTitle');
 	}
 
 	hideLoader() {

@@ -9,6 +9,10 @@ import { GameBoardView } from '../src/game/GameBoardView.js';
 import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameFlowController } from '../src/game/GameFlowController.js';
 import { GameModel } from '../src/game/GameModel.js';
+import {
+	LANGUAGE_SETTING_KEY,
+	Localization,
+} from '../src/game/localization.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
 import { calculateSceneLayout } from '../src/game/sceneLayout.js';
 
@@ -208,6 +212,35 @@ test('loads and saves audio settings', () => {
 		musicEnabled: true,
 		sfxEnabled: false,
 	});
+});
+
+test('loads, switches, and saves localization settings', () => {
+	const values = new Map([[LANGUAGE_SETTING_KEY, 'uk']]);
+	const storage = {
+		getItem: (key) => values.get(key) ?? null,
+		setItem: (key, value) => values.set(key, value),
+	};
+	const localization = new Localization(storage);
+	localization.setDictionaries({
+		en: { menu: 'MENU', language: 'LANGUAGE' },
+		uk: { menu: 'МЕНЮ', language: 'МОВА' },
+	});
+
+	assert.equal(localization.locale, 'uk');
+	assert.equal(localization.t('menu'), 'МЕНЮ');
+	assert.equal(localization.toggleLocale(), 'en');
+	assert.equal(localization.t('language'), 'LANGUAGE');
+	assert.equal(values.get(LANGUAGE_SETTING_KEY), 'en');
+});
+
+test('falls back to English when a translation is missing', () => {
+	const localization = new Localization({ getItem: () => 'uk' });
+	localization.setDictionaries({
+		en: { close: 'CLOSE' },
+		uk: {},
+	});
+
+	assert.equal(localization.t('close'), 'CLOSE');
 });
 
 test('flow controller moves a selected player unit and starts the CPU turn', () => {

@@ -2,11 +2,12 @@ import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './moveme
 import { LOSE_MESSAGE, WIN_MESSAGE } from './sceneConfig.js';
 
 export class GameFlowController {
-	constructor(model, board, hud, audio) {
+	constructor(model, board, hud, audio, localization) {
 		this.model = model;
 		this.board = board;
 		this.hud = hud;
 		this.audio = audio;
+		this.localization = localization;
 		this.locked = false;
 	}
 
@@ -104,12 +105,12 @@ export class GameFlowController {
 
 	showWin() {
 		this.audio.playSfx('victory', 0.42);
-		this.showInfo(WIN_MESSAGE);
+		this.showInfo(this.localization?.t('winMessage') ?? WIN_MESSAGE);
 	}
 
 	showLose() {
 		this.audio.playSfx('defeat', 0.4);
-		this.showInfo(LOSE_MESSAGE);
+		this.showInfo(this.localization?.t('loseMessage') ?? LOSE_MESSAGE);
 	}
 
 	showInfo(message) {
