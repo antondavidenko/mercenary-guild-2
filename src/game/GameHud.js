@@ -286,9 +286,10 @@ export class GameHud {
 	drawInfoWindow() {
 		const group = this.scene.add.container(0, 0);
 		const background = this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window);
-		const header = this.sprite(group, 'ui/header.png', 272, 95, DEPTH.windowContent)
+		const header = this.sprite(group, 'ui/header.png', 272, 200, DEPTH.window)
 			.setScale(0.72);
-		const logo = this.sprite(group, 'ui/logo.png', 272, 260, DEPTH.windowContent)
+		group.sendToBack(header);
+		const logo = this.sprite(group, 'ui/logo.png', 272, 290, DEPTH.windowContent + 1)
 			.setScale(0.38);
 		const text = this.scene.add.text(270, 375, '', {
 			align: 'center',
