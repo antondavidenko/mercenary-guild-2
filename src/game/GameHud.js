@@ -2,11 +2,23 @@ import { UNIT_TYPES } from './data.js';
 import { BOARD_OFFSET_Y, DEPTH } from './sceneConfig.js';
 
 export class GameHud {
-	constructor(scene, model, { onRestart, onLevelChange, playSfx }) {
+	constructor(scene, model, {
+		onRestart,
+		onLevelChange,
+		onToggleMusic,
+		onToggleSfx,
+		isMusicEnabled,
+		isSfxEnabled,
+		playSfx,
+	}) {
 		this.scene = scene;
 		this.model = model;
 		this.onRestart = onRestart;
 		this.onLevelChange = onLevelChange;
+		this.onToggleMusic = onToggleMusic;
+		this.onToggleSfx = onToggleSfx;
+		this.isMusicEnabled = isMusicEnabled;
+		this.isSfxEnabled = isSfxEnabled;
 		this.playSfx = playSfx;
 	}
 
@@ -14,6 +26,7 @@ export class GameHud {
 		this.top = this.scene.add.container(0, 0).setDepth(DEPTH.panel);
 		this.bottom = this.scene.add.container(0, 0).setDepth(DEPTH.panel);
 		this.foreground = this.scene.add.container(0, 0).setDepth(DEPTH.hud);
+		this.menuControl = this.scene.add.container(0, 0).setDepth(DEPTH.controls);
 		this.drawMonitors();
 		this.drawControls();
 		this.drawWindows();
@@ -54,6 +67,16 @@ export class GameHud {
 
 	drawControls() {
 		const overlayButtonDepth = DEPTH.windowContent + 1;
+		const menuButton = this.createButton(
+			this.menuControl,
+			'MENU',
+			490,
+			44,
+			() => this.openMenu(),
+			'unused/button_small.png',
+		);
+		menuButton.button.setScale(0.7);
+		menuButton.text.setFontSize(16);
 		const restartButton = this.createButton(
 			this.foreground,
 			'RESTART',
@@ -64,17 +87,18 @@ export class GameHud {
 		const levelsButton = this.createButton(this.foreground, 'LEVELS', 408, 778, () => {
 			const showMissionWindow = !this.missionWindow.visible;
 			this.infoWindow.setVisible(false);
+			this.menuWindow.setVisible(false);
 			this.missionWindow.setVisible(showMissionWindow);
 			this.windowBackdrop.setVisible(showMissionWindow);
 		});
-		for (const button of [restartButton, levelsButton]) {
+		for (const button of [menuButton, restartButton, levelsButton]) {
 			button.button.setDepth(overlayButtonDepth);
 			button.text.setDepth(overlayButtonDepth + 1);
 		}
 	}
 
-	createButton(group, label, x, y, callback) {
-		const button = this.sprite(group, 'ui/button.png', x, y, DEPTH.controls)
+	createButton(group, label, x, y, callback, asset = 'ui/button.png') {
+		const button = this.sprite(group, asset, x, y, DEPTH.controls)
 			.setInteractive({ useHandCursor: true });
 		const text = this.scene.add.text(x, y, label, {
 			color: '#000000',
@@ -106,6 +130,8 @@ export class GameHud {
 			.setVisible(false);
 		this.missionWindow = this.drawMissionWindow();
 		this.missionWindow.setVisible(false);
+		this.menuWindow = this.drawMenuWindow();
+		this.menuWindow.setVisible(false);
 		this.infoWindow = this.drawInfoWindow();
 		this.infoWindow.setVisible(false);
 	}
@@ -121,6 +147,49 @@ export class GameHud {
 				170 + index * 65,
 				() => this.onLevelChange(index),
 			);
+			button.button.setDepth(DEPTH.windowContent);
+			button.text.setDepth(DEPTH.windowContent + 1);
+		}
+		return group.setDepth(DEPTH.window);
+	}
+
+	drawMenuWindow() {
+		const group = this.scene.add.container(0, 0);
+		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window);
+		this.menuMusicButton = this.createButton(
+			group,
+			`MUSIC: ${this.isMusicEnabled() ? 'ON' : 'OFF'}`,
+			272,
+			330,
+			() => {
+				this.onToggleMusic();
+				this.updateMenuButtons();
+			},
+		);
+		this.menuSfxButton = this.createButton(
+			group,
+			`SFX: ${this.isSfxEnabled() ? 'ON' : 'OFF'}`,
+			272,
+			400,
+			() => {
+				this.onToggleSfx();
+				this.updateMenuButtons();
+			},
+		);
+		this.closeMenuButton = this.createButton(
+			group,
+			'CLOSE',
+			272,
+			470,
+			() => this.closeMenu(),
+			'unused/button_small.png',
+		);
+    this.closeMenuButton.button.setScale(0.7);
+		for (const button of [
+			this.menuMusicButton,
+			this.menuSfxButton,
+			this.closeMenuButton,
+		]) {
 			button.button.setDepth(DEPTH.windowContent);
 			button.text.setDepth(DEPTH.windowContent + 1);
 		}
@@ -159,13 +228,17 @@ export class GameHud {
 			this.foreground
 				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
 				.setScale(layout.hudScale);
+			this.menuControl.setPosition(layout.hudX, layout.hudY).setScale(layout.hudScale);
 			this.layoutWindow(this.missionWindow, width, height, 300);
+			this.layoutWindow(this.menuWindow, width, height, 400);
 			this.layoutWindow(this.infoWindow, width, height, 400);
 		} else {
 			this.top.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.bottom.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.foreground.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.menuControl.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.missionWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.menuWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.infoWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
 		}
 
@@ -203,13 +276,32 @@ export class GameHud {
 
 	showInfo(message) {
 		this.missionWindow.setVisible(false);
+		this.menuWindow.setVisible(false);
 		this.infoWindow.message.setText(message);
 		this.windowBackdrop.setVisible(true);
 		this.infoWindow.setVisible(true);
 	}
 
 	isModalOpen() {
-		return this.missionWindow.visible || this.infoWindow.visible;
+		return this.missionWindow.visible || this.menuWindow.visible || this.infoWindow.visible;
+	}
+
+	openMenu() {
+		this.missionWindow.setVisible(false);
+		this.infoWindow.setVisible(false);
+		this.updateMenuButtons();
+		this.menuWindow.setVisible(true);
+		this.windowBackdrop.setVisible(true);
+	}
+
+	closeMenu() {
+		this.menuWindow.setVisible(false);
+		this.windowBackdrop.setVisible(false);
+	}
+
+	updateMenuButtons() {
+		this.menuMusicButton.text.setText(`MUSIC: ${this.isMusicEnabled() ? 'ON' : 'OFF'}`);
+		this.menuSfxButton.text.setText(`SFX: ${this.isSfxEnabled() ? 'ON' : 'OFF'}`);
 	}
 
 	sprite(group, asset, x, y, depth, sheetName = this.sheetFor(asset)) {

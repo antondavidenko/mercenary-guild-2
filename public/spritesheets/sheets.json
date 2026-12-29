@@ -206,6 +206,13 @@
 			"tileW": 544,
 			"tileH": 400,
 			"cols": 1
+		},
+		"unused/button_small.png": {
+			"sx": 549,
+			"sy": 405,
+			"tileW": 150,
+			"tileH": 59,
+			"cols": 1
 		}
 	}
 }

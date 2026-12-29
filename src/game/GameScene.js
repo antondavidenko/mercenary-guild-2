@@ -65,6 +65,10 @@ export class GameScene extends Phaser.Scene {
 		this.hud = new GameHud(this, this.model, {
 			onRestart: () => this.restartLevel(),
 			onLevelChange: (levelId) => this.scene.restart({ levelId }),
+			onToggleMusic: () => this.audioController.toggleMusic(),
+			onToggleSfx: () => this.audioController.toggleSfx(),
+			isMusicEnabled: () => this.audioController.musicEnabled,
+			isSfxEnabled: () => this.audioController.sfxEnabled,
 			playSfx: (...args) => this.audioController.playSfx(...args),
 		});
 		this.flow = new GameFlowController(
@@ -96,7 +100,6 @@ export class GameScene extends Phaser.Scene {
 		this.layoutBackdrop.setPosition(x, y).setSize(width, height).setScale(layout.scale);
 		this.board.layout(layout);
 		this.hud.layout(layout);
-		this.audioController.layout(layout);
 	}
 
 	showWin() {
