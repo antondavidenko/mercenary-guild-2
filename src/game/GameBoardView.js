@@ -1,0 +1,178 @@
+import {
+	BOARD_OFFSET_Y,
+	DEPTH,
+	UNIT_OFFSET_Y,
+	UNIT_SCALE,
+	UNIT_SHADOW_OFFSET_Y,
+} from './sceneConfig.js';
+
+export class GameBoardView {
+	constructor(scene, model) {
+		this.scene = scene;
+		this.model = model;
+		this.unitSprites = new Map();
+		this.unitShadows = new Map();
+		this.unitIdleTweens = new Map();
+		this.whiteSelections = new Map();
+		this.redSelections = new Map();
+	}
+
+	create(onTileClick) {
+		this.drawBoard(onTileClick);
+		this.drawSelections();
+		this.drawUnits();
+	}
+
+	drawBoard(onTileClick) {
+		let count = 0;
+		for (let y = 0; y < this.model.fieldHeight; y += 1) {
+			for (let x = 0; x < this.model.fieldWidth; x += 1) {
+				const asset = count % 2 ? 'field/ground_w.png' : 'field/ground_b.png';
+				const tile = this.sprite(
+					asset,
+					this.model.tileSize / 2 + x * this.model.tileSize,
+					this.cellPositionY(y),
+					DEPTH.ground,
+				);
+				tile.setInteractive().on('pointerdown', () => onTileClick(x, y));
+				count += 1;
+			}
+			count += 1;
+		}
+	}
+
+	drawSelections() {
+		for (const [asset, target, depth] of [
+			['field/selection_white.png', this.whiteSelections, DEPTH.whiteSelection],
+			['field/selection_red.png', this.redSelections, DEPTH.redSelection],
+		]) {
+			for (let x = 0; x < this.model.fieldWidth; x += 1) {
+				for (let y = 0; y < this.model.fieldHeight; y += 1) {
+					const sprite = this.sprite(
+						asset,
+						this.cellPosition(x),
+						this.cellPositionY(y),
+						depth,
+					).setVisible(false);
+					target.set(`${x}:${y}`, sprite);
+				}
+			}
+		}
+	}
+
+	drawUnits() {
+		for (const unit of this.model.units) {
+			const x = this.cellPosition(unit.x);
+			const y = this.unitPositionY(unit.y);
+			const shadow = this.sprite(
+				'units/shadow.png',
+				x,
+				this.unitShadowY(y),
+				this.unitDepth(y) - 1,
+			).setDisplaySize(48, 24).setScale(0.65);
+			const sprite = this.sprite(
+				this.model.getAsset(unit),
+				x,
+				y,
+				this.unitDepth(y),
+			).setOrigin(0.5, 1).setScale(UNIT_SCALE);
+			this.unitShadows.set(unit.id, shadow);
+			this.unitSprites.set(unit.id, sprite);
+			this.startUnitIdle(unit);
+		}
+	}
+
+	startUnitIdle(unit) {
+		const tween = this.scene.tweens.add({
+			targets: this.unitSprites.get(unit.id),
+			scaleX: UNIT_SCALE * 1.01,
+			scaleY: UNIT_SCALE * 0.98,
+			duration: 1100 + unit.id * 50,
+			delay: unit.id * 90,
+			ease: 'Sine.easeInOut',
+			yoyo: true,
+			repeat: -1,
+		});
+		this.unitIdleTweens.set(unit.id, [tween]);
+	}
+
+	stopUnitIdle(unit) {
+		for (const tween of this.unitIdleTweens.get(unit.id) ?? []) tween.stop();
+		this.unitIdleTweens.delete(unit.id);
+		this.unitSprites.get(unit.id)?.setScale(UNIT_SCALE);
+	}
+
+	hideUnit(unit) {
+		this.stopUnitIdle(unit);
+		this.unitSprites.get(unit.id)?.setVisible(false);
+		this.unitShadows.get(unit.id)?.setVisible(false);
+	}
+
+	moveUnit(unit, onComplete) {
+		const sprite = this.unitSprites.get(unit.id);
+		const shadow = this.unitShadows.get(unit.id);
+		this.stopUnitIdle(unit);
+		this.scene.tweens.add({
+			targets: sprite,
+			x: this.cellPosition(unit.x),
+			y: this.unitPositionY(unit.y),
+			duration: 500,
+			ease: 'Linear',
+			onUpdate: () => {
+				sprite.setDepth(this.unitDepth(sprite.y));
+				shadow.setDepth(this.unitDepth(shadow.y + UNIT_SHADOW_OFFSET_Y) - 1);
+			},
+		});
+		this.scene.tweens.add({
+			targets: shadow,
+			x: this.cellPosition(unit.x),
+			y: this.unitShadowY(this.unitPositionY(unit.y)),
+			duration: 500,
+			ease: 'Linear',
+			onComplete: () => {
+				this.startUnitIdle(unit);
+				onComplete();
+			},
+		});
+	}
+
+	showSelectionArea(collection, cells) {
+		for (const cell of cells) collection.get(`${cell.x}:${cell.y}`)?.setVisible(true);
+	}
+
+	clearSelections() {
+		for (const collection of [this.whiteSelections, this.redSelections]) {
+			for (const sprite of collection.values()) sprite.setVisible(false);
+		}
+	}
+
+	sprite(asset, x, y, depth, sheetName = this.sheetFor(asset)) {
+		return this.scene.add.image(x, y, `${sheetName}-sheet`, asset).setDepth(depth);
+	}
+
+	sheetFor(asset) {
+		if (asset.startsWith('field/')) return 'field';
+		if (asset.startsWith('units/')) return 'units';
+		return 'ui';
+	}
+
+	cellPosition(cell) {
+		return this.model.tileSize / 2 + cell * this.model.tileSize;
+	}
+
+	cellPositionY(cell) {
+		return this.cellPosition(cell) + BOARD_OFFSET_Y;
+	}
+
+	unitPositionY(cell) {
+		return this.cellPositionY(cell) + this.model.tileSize / 2 + UNIT_OFFSET_Y;
+	}
+
+	unitShadowY(positionY) {
+		return positionY - UNIT_SHADOW_OFFSET_Y;
+	}
+
+	unitDepth(positionY) {
+		return DEPTH.units + positionY / this.model.tileSize;
+	}
+}

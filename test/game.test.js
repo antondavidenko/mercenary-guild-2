@@ -6,6 +6,7 @@ import {
 	saveAudioSettings,
 } from '../src/game/audioSettings.js';
 import { registerDevCheats } from '../src/game/devCheats.js';
+import { GameFlowController } from '../src/game/GameFlowController.js';
 import { GameModel } from '../src/game/GameModel.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
 
@@ -96,4 +97,89 @@ test('loads and saves audio settings', () => {
 		musicEnabled: true,
 		sfxEnabled: false,
 	});
+});
+
+test('flow controller moves a selected player unit and starts the CPU turn', () => {
+	const model = new GameModel();
+	const player = model.getUnitAt(2, 3);
+	model.selectedUnit = player;
+	const events = [];
+	const completions = [];
+	const board = {
+		clearSelections: () => events.push('clearSelections'),
+		showSelectionArea: () => {},
+		whiteSelections: new Map(),
+		redSelections: new Map(),
+		hideUnit: () => {},
+		moveUnit: (unit, onComplete) => {
+			events.push(`move:${unit.id}`);
+			completions.push(onComplete);
+		},
+	};
+	const hud = {
+		isModalOpen: () => false,
+		update: () => events.push('updateHud'),
+		showInfo: () => {},
+	};
+	const audio = { playSfx: (key) => events.push(`sfx:${key}`) };
+	const flow = new GameFlowController(model, board, hud, audio);
+
+	flow.handleTileClick(4, 3);
+
+	assert.equal(model.getUnitAt(4, 3), player);
+	assert.equal(model.selectedUnit, null);
+	assert.deepEqual(events, [
+		'sfx:move',
+		'clearSelections',
+		'updateHud',
+		'move:1',
+	]);
+	assert.equal(flow.locked, true);
+
+	completions.shift()();
+
+	assert.ok(events.includes('move:3'));
+	completions.shift()();
+	assert.equal(flow.locked, false);
+});
+
+test('flow controller blocks board interaction while a turn is animating', () => {
+	const model = new GameModel();
+	model.selectedUnit = model.getUnitAt(2, 3);
+	const board = {
+		clearSelections: () => assert.fail('selections should not change'),
+		showSelectionArea: () => assert.fail('selections should not be shown'),
+		whiteSelections: new Map(),
+		redSelections: new Map(),
+	};
+	const flow = new GameFlowController(
+		model,
+		board,
+		{ isModalOpen: () => false },
+		{ playSfx: () => assert.fail('sound should not play') },
+	);
+	flow.locked = true;
+
+	flow.handleTileClick(4, 3);
+
+	assert.deepEqual([model.selectedUnit.x, model.selectedUnit.y], [2, 3]);
+});
+
+test('flow controller shows victory without available CPU units', () => {
+	const model = new GameModel();
+	for (const unit of model.getUnitsByTeam(1)) model.captureUnit(unit);
+	const sounds = [];
+	let info = null;
+	const flow = new GameFlowController(
+		model,
+		{},
+		{ showInfo: (message) => { info = message; } },
+		{ playSfx: (key) => sounds.push(key) },
+	);
+
+	flow.makeCpuMove();
+
+	assert.equal(sounds.includes('victory'), true);
+	assert.match(info, /^CONGRATULATION!/);
+	assert.equal(flow.locked, false);
 });
