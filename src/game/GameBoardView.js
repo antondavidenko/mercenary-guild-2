@@ -22,6 +22,7 @@ export class GameBoardView {
 		this.drawBoard(onTileClick);
 		this.drawSelections();
 		this.drawUnits();
+		this.sortByDepth();
 	}
 
 	layout(layout) {
@@ -128,8 +129,7 @@ export class GameBoardView {
 			duration: 500,
 			ease: 'Linear',
 			onUpdate: () => {
-				sprite.setDepth(this.unitDepth(sprite.y));
-				shadow.setDepth(this.unitDepth(shadow.y + UNIT_SHADOW_OFFSET_Y) - 1);
+				this.updateUnitDepth(unit);
 			},
 		});
 		this.scene.tweens.add({
@@ -138,7 +138,9 @@ export class GameBoardView {
 			y: this.unitShadowY(this.unitPositionY(unit.y)),
 			duration: 500,
 			ease: 'Linear',
+			onUpdate: () => this.updateUnitDepth(unit),
 			onComplete: () => {
+				this.updateUnitDepth(unit);
 				this.startUnitIdle(unit);
 				onComplete();
 			},
@@ -182,6 +184,18 @@ export class GameBoardView {
 
 	unitShadowY(positionY) {
 		return positionY - UNIT_SHADOW_OFFSET_Y;
+	}
+
+	updateUnitDepth(unit) {
+		const sprite = this.unitSprites.get(unit.id);
+		const shadow = this.unitShadows.get(unit.id);
+		sprite?.setDepth(this.unitDepth(sprite.y));
+		shadow?.setDepth(this.unitDepth(shadow.y + UNIT_SHADOW_OFFSET_Y) - 1);
+		this.sortByDepth();
+	}
+
+	sortByDepth() {
+		this.root.sort('depth');
 	}
 
 	unitDepth(positionY) {

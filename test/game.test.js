@@ -5,6 +5,7 @@ import {
 	loadAudioSettings,
 	saveAudioSettings,
 } from '../src/game/audioSettings.js';
+import { GameBoardView } from '../src/game/GameBoardView.js';
 import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameFlowController } from '../src/game/GameFlowController.js';
 import { GameModel } from '../src/game/GameModel.js';
@@ -94,6 +95,67 @@ test('random level places every unit in a unique field cell', () => {
 
 	assert.equal(new Set(occupied).size, model.units.length);
 	assert.equal(model.units.length, 19);
+});
+
+test('sorts board objects by depth after drawing units', () => {
+	const sorted = [];
+	const root = {
+		setDepth: () => root,
+		sort: (property) => sorted.push(property),
+	};
+	const board = new GameBoardView(
+		{ add: { container: () => root } },
+		{},
+	);
+	board.drawBoard = () => {};
+	board.drawSelections = () => {};
+	board.drawUnits = () => {};
+
+	board.create(() => {});
+
+	assert.deepEqual(sorted, ['depth']);
+});
+
+test('re-sorts unit sprites while a unit changes cells', () => {
+	const tweens = [];
+	const sorted = [];
+	const unit = { id: 1, x: 4, y: 5 };
+	const sprite = {
+		y: 200,
+		setDepth(value) {
+			this.depth = value;
+			return this;
+		},
+	};
+	const shadow = {
+		y: 188,
+		setDepth(value) {
+			this.depth = value;
+			return this;
+		},
+	};
+	const board = new GameBoardView(
+		{ tweens: { add: (config) => tweens.push(config) } },
+		{ tileSize: 68 },
+	);
+	board.root = { sort: (property) => sorted.push(property) };
+	board.unitSprites.set(unit.id, sprite);
+	board.unitShadows.set(unit.id, shadow);
+	board.stopUnitIdle = () => {};
+	board.startUnitIdle = () => {};
+	let completed = false;
+
+	board.moveUnit(unit, () => { completed = true; });
+	tweens[0].onUpdate();
+	tweens[1].onUpdate();
+
+	assert.equal(sprite.depth, 100 + 200 / 68);
+	assert.equal(shadow.depth, 99 + 200 / 68);
+	assert.deepEqual(sorted, ['depth', 'depth']);
+
+	tweens[1].onComplete();
+	assert.equal(completed, true);
+	assert.deepEqual(sorted, ['depth', 'depth', 'depth']);
 });
 
 test('win development cheat shows the victory window', () => {
