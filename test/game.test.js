@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {
+	AUDIO_SETTINGS_KEYS,
+	loadAudioSettings,
+	saveAudioSettings,
+} from '../src/game/audioSettings.js';
 import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameModel } from '../src/game/GameModel.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
@@ -69,4 +74,26 @@ test('win development cheat shows the victory window', () => {
 
 	assert.equal(target.win, 'Victory window shown.');
 	assert.equal(winsShown, 1);
+});
+
+test('loads and saves audio settings', () => {
+	const values = new Map([
+		[AUDIO_SETTINGS_KEYS.music, 'false'],
+		[AUDIO_SETTINGS_KEYS.sfx, 'true'],
+	]);
+	const storage = {
+		getItem: (key) => values.get(key) ?? null,
+		setItem: (key, value) => values.set(key, value),
+	};
+
+	assert.deepEqual(loadAudioSettings(storage), {
+		musicEnabled: false,
+		sfxEnabled: true,
+	});
+
+	saveAudioSettings({ musicEnabled: true, sfxEnabled: false }, storage);
+	assert.deepEqual(loadAudioSettings(storage), {
+		musicEnabled: true,
+		sfxEnabled: false,
+	});
 });

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { loadAudioSettings, saveAudioSettings } from './audioSettings.js';
 import { GameModel } from './GameModel.js';
 import { UNIT_TYPES } from './data.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './movement.js';
@@ -11,6 +12,7 @@ const DEPTH = {
 	units: 100,
 	hud: 201,
 	controls: 202,
+	windowBackdrop: 204,
 	window: 205,
 	windowContent: 206,
 };
@@ -26,8 +28,9 @@ export class GameScene extends Phaser.Scene {
 		super('game');
 		this.currentLevel = 0;
 		this.locked = false;
-		this.musicEnabled = true;
-		this.sfxEnabled = true;
+		const audioSettings = loadAudioSettings();
+		this.musicEnabled = audioSettings.musicEnabled;
+		this.sfxEnabled = audioSettings.sfxEnabled;
 	}
 
 	init(data) {
@@ -137,6 +140,7 @@ export class GameScene extends Phaser.Scene {
 	drawAudioButtons() {
 		this.drawAudioButton('MUSIC', 26, () => {
 			this.musicEnabled = !this.musicEnabled;
+			saveAudioSettings(this);
 			if (this.musicEnabled) {
 				this.ensureBackgroundMusic();
 			} else {
@@ -145,6 +149,7 @@ export class GameScene extends Phaser.Scene {
 		}, () => this.musicEnabled);
 		this.drawAudioButton('SFX', 64, () => {
 			this.sfxEnabled = !this.sfxEnabled;
+			saveAudioSettings(this);
 		}, () => this.sfxEnabled);
 	}
 
@@ -303,11 +308,18 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	drawControls() {
-		this.createButton('RESTART', 136, 778, () => this.restartLevel());
-		this.createButton('LEVELS', 408, 778, () => {
+		const overlayButtonDepth = DEPTH.windowContent + 1;
+		const restartButton = this.createButton('RESTART', 136, 778, () => this.restartLevel());
+		const levelsButton = this.createButton('LEVELS', 408, 778, () => {
+			const showMissionWindow = !this.missionWindow.visible;
 			this.infoWindow.setVisible(false);
-			this.missionWindow.setVisible(!this.missionWindow.visible);
+			this.missionWindow.setVisible(showMissionWindow);
+			this.windowBackdrop.setVisible(showMissionWindow);
 		});
+		for (const button of [restartButton, levelsButton]) {
+			button.button.setDepth(overlayButtonDepth);
+			button.text.setDepth(overlayButtonDepth + 1);
+		}
 	}
 
 	createButton(label, x, y, callback) {
@@ -330,6 +342,16 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	drawWindows() {
+		this.windowBackdrop = this.add.rectangle(
+			this.scale.width / 2,
+			this.scale.height / 2,
+			this.scale.width,
+			this.scale.height,
+			0x000000,
+			0.55,
+		).setDepth(DEPTH.windowBackdrop)
+			.setInteractive()
+			.setVisible(false);
 		this.missionWindow = this.drawMissionWindow();
 		this.missionWindow.setVisible(false);
 		this.infoWindow = this.drawInfoWindow();
@@ -527,6 +549,7 @@ export class GameScene extends Phaser.Scene {
 		this.locked = false;
 		this.missionWindow.setVisible(false);
 		this.infoWindow.message.setText(message);
+		this.windowBackdrop.setVisible(true);
 		this.infoWindow.setVisible(true);
 	}
 
