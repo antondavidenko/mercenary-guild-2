@@ -27,6 +27,8 @@ export class GameHud {
 		this.bottom = this.scene.add.container(0, 0).setDepth(DEPTH.panel);
 		this.foreground = this.scene.add.container(0, 0).setDepth(DEPTH.hud);
 		this.menuControl = this.scene.add.container(0, 0).setDepth(DEPTH.controls);
+		this.overlayControls = this.scene.add.container(0, 0)
+			.setDepth(DEPTH.overlayControls);
 		this.drawMonitors();
 		this.drawControls();
 		this.drawWindows();
@@ -66,7 +68,6 @@ export class GameHud {
 	}
 
 	drawControls() {
-		const overlayButtonDepth = DEPTH.windowContent + 1;
 		const menuButton = this.createButton(
 			this.menuControl,
 			'MENU',
@@ -78,13 +79,13 @@ export class GameHud {
 		menuButton.button.setScale(0.7);
 		menuButton.text.setFontSize(16);
 		const restartButton = this.createButton(
-			this.foreground,
+			this.overlayControls,
 			'RESTART',
 			136,
 			778,
 			this.onRestart,
 		);
-		const levelsButton = this.createButton(this.foreground, 'LEVELS', 408, 778, () => {
+		const levelsButton = this.createButton(this.overlayControls, 'LEVELS', 408, 778, () => {
 			const showMissionWindow = !this.missionWindow.visible;
 			this.infoWindow.setVisible(false);
 			this.menuWindow.setVisible(false);
@@ -92,8 +93,8 @@ export class GameHud {
 			this.windowBackdrop.setVisible(showMissionWindow);
 		});
 		for (const button of [menuButton, restartButton, levelsButton]) {
-			button.button.setDepth(overlayButtonDepth);
-			button.text.setDepth(overlayButtonDepth + 1);
+			button.button.setDepth(DEPTH.overlayControls);
+			button.text.setDepth(DEPTH.overlayControls + 1);
 		}
 	}
 
@@ -228,6 +229,9 @@ export class GameHud {
 			this.foreground
 				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
 				.setScale(layout.hudScale);
+			this.overlayControls
+				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
+				.setScale(layout.hudScale);
 			this.menuControl.setPosition(layout.hudX, layout.hudY).setScale(layout.hudScale);
 			this.layoutWindow(this.missionWindow, width, height, 300);
 			this.layoutWindow(this.menuWindow, width, height, 400);
@@ -236,6 +240,7 @@ export class GameHud {
 			this.top.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.bottom.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.foreground.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.overlayControls.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.menuControl.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.missionWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.menuWindow.setPosition(layout.x, layout.y).setScale(layout.scale);

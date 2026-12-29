@@ -173,6 +173,21 @@ test('win development cheat shows the victory window', () => {
 	assert.equal(winsShown, 1);
 });
 
+test('lose development cheat shows the defeat window', () => {
+	let lossesShown = 0;
+	const target = {};
+	const game = {
+		scene: {
+			getScene: () => ({ showLose: () => { lossesShown += 1; } }),
+		},
+	};
+
+	registerDevCheats(game, target);
+
+	assert.equal(target.lose, 'Defeat window shown.');
+	assert.equal(lossesShown, 1);
+});
+
 test('loads and saves audio settings', () => {
 	const values = new Map([
 		[AUDIO_SETTINGS_KEYS.music, 'false'],
@@ -277,5 +292,23 @@ test('flow controller shows victory without available CPU units', () => {
 
 	assert.equal(sounds.includes('victory'), true);
 	assert.match(info, /^CONGRATULATION!/);
+	assert.equal(flow.locked, false);
+});
+
+test('flow controller shows defeat with sound', () => {
+	const sounds = [];
+	let info = null;
+	const flow = new GameFlowController(
+		new GameModel(),
+		{},
+		{ showInfo: (message) => { info = message; } },
+		{ playSfx: (key) => sounds.push(key) },
+	);
+	flow.locked = true;
+
+	flow.showLose();
+
+	assert.deepEqual(sounds, ['defeat']);
+	assert.match(info, /^You lost!/);
 	assert.equal(flow.locked, false);
 });

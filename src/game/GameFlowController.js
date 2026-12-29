@@ -1,5 +1,5 @@
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './movement.js';
-import { WIN_MESSAGE } from './sceneConfig.js';
+import { LOSE_MESSAGE, WIN_MESSAGE } from './sceneConfig.js';
 
 export class GameFlowController {
 	constructor(model, board, hud, audio) {
@@ -84,7 +84,7 @@ export class GameFlowController {
 		this.move(move.unit, move.x, move.y);
 		this.board.moveUnit(move.unit, () => {
 			if (this.model.getUnitsByTeam(0).length === 0) {
-				this.showInfo('You lost!\n\nRESTART - try this level again\nLEVELS - chose another');
+				this.showLose();
 			} else {
 				this.locked = false;
 			}
@@ -107,8 +107,12 @@ export class GameFlowController {
 		this.showInfo(WIN_MESSAGE);
 	}
 
+	showLose() {
+		this.audio.playSfx('defeat', 0.4);
+		this.showInfo(LOSE_MESSAGE);
+	}
+
 	showInfo(message) {
-		if (message.startsWith('You lost!')) this.audio.playSfx('defeat', 0.4);
 		this.locked = false;
 		this.hud.showInfo(message);
 	}

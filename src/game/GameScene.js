@@ -106,6 +106,10 @@ export class GameScene extends Phaser.Scene {
 		this.flow?.showWin();
 	}
 
+	showLose() {
+		this.flow?.showLose();
+	}
+
 	registerAtlasFrames() {
 		const definitions = this.cache.json.get('sheets-data');
 		for (const [sheetName, frames] of Object.entries(definitions)) {
