@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "sheets": "node scripts/build-spritesheets.js",
+    "sounds": "node scripts/build-sounds.js",
     "assets": "npm run units && npm run icons && npm run header",
     "units": "node scripts/build-unit-assets.js",
     "icons": "node scripts/build-icons-assets.js",
     "header": "node scripts/build-header-assets.js",
-    "predev": "npm run sheets",
+    "predev": "npm run sheets && npm run sounds",
     "dev": "vite --open /public/index.html",
-    "prebuild": "npm run sheets",
+    "prebuild": "npm run sheets && npm run sounds",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test"

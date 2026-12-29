@@ -26,6 +26,8 @@ export class GameScene extends Phaser.Scene {
 		super('game');
 		this.currentLevel = 0;
 		this.locked = false;
+		this.musicEnabled = true;
+		this.sfxEnabled = true;
 	}
 
 	init(data) {
@@ -40,6 +42,17 @@ export class GameScene extends Phaser.Scene {
 		this.load.json('sheets-data', 'spritesheets/sheets.json');
 		for (const name of ['field', 'units', 'ui']) {
 			this.load.image(`${name}-sheet`, `spritesheets/${name}.png`);
+		}
+		for (const sound of [
+			'select',
+			'move',
+			'capture',
+			'button',
+			'victory',
+			'defeat',
+			'medieval-theme',
+		]) {
+			this.load.audio(sound, `sounds/${sound}.wav`);
 		}
 
 		this.load.on('progress', (progress) => {
@@ -100,7 +113,72 @@ export class GameScene extends Phaser.Scene {
 		this.drawUnits();
 		this.drawHud();
 		this.drawControls();
+		this.drawAudioButtons();
 		this.drawWindows();
+		this.startBackgroundMusicAfterInteraction();
+	}
+
+	startBackgroundMusicAfterInteraction() {
+		if (this.backgroundMusic?.isPlaying) return;
+		this.input.once('pointerdown', () => this.ensureBackgroundMusic());
+	}
+
+	ensureBackgroundMusic() {
+		if (!this.musicEnabled) return;
+		if (!this.backgroundMusic) {
+			this.backgroundMusic = this.sound.add('medieval-theme', {
+				loop: true,
+				volume: 0.16,
+			});
+		}
+		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play();
+	}
+
+	drawAudioButtons() {
+		this.drawAudioButton('MUSIC', 26, () => {
+			this.musicEnabled = !this.musicEnabled;
+			if (this.musicEnabled) {
+				this.ensureBackgroundMusic();
+			} else {
+				this.backgroundMusic?.stop();
+			}
+		}, () => this.musicEnabled);
+		this.drawAudioButton('SFX', 64, () => {
+			this.sfxEnabled = !this.sfxEnabled;
+		}, () => this.sfxEnabled);
+	}
+
+	drawAudioButton(labelText, y, onToggle, isEnabled) {
+		const background = this.add.rectangle(493, 26, 94, 30, 0xd9c68c)
+			.setStrokeStyle(2, 0x5a3c20)
+			.setDepth(DEPTH.controls)
+			.setInteractive({ useHandCursor: true });
+		background.setY(y);
+		const label = this.add.text(493, y, '', {
+			color: '#24190f',
+			fontFamily: 'Arial',
+			fontSize: '13px',
+			fontStyle: 'bold',
+		}).setOrigin(0.5).setDepth(DEPTH.controls + 1);
+
+		const updateButton = () => {
+			label.setText(`${labelText}: ${isEnabled() ? 'ON' : 'OFF'}`);
+			background.setFillStyle(isEnabled() ? 0xd9c68c : 0x9f8f6b);
+		};
+
+		background.on('pointerdown', () => {
+			const wasEnabled = isEnabled();
+			onToggle();
+			if (labelText === 'MUSIC' || wasEnabled) this.playSfx('button', 0.35);
+			updateButton();
+		});
+		background.on('pointerover', () => background.setStrokeStyle(2, 0xf5e6ad));
+		background.on('pointerout', () => background.setStrokeStyle(2, 0x5a3c20));
+		updateButton();
+	}
+
+	playSfx(key, volume, options = {}) {
+		if (this.sfxEnabled) this.sound.play(key, { ...options, volume });
 	}
 
 	drawBoard() {
@@ -242,7 +320,10 @@ export class GameScene extends Phaser.Scene {
 			fontStyle: 'bold',
 		}).setOrigin(0.5).setDepth(DEPTH.controls + 1);
 
-		button.on('pointerdown', callback);
+		button.on('pointerdown', () => {
+			this.playSfx('button', 0.35);
+			callback();
+		});
 		button.on('pointerover', () => button.setTint(0xeeeeee));
 		button.on('pointerout', () => button.clearTint());
 		return { button, text };
@@ -296,6 +377,7 @@ export class GameScene extends Phaser.Scene {
 		const clickedUnit = this.model.getUnitAt(x, y);
 		const selected = this.model.selectedUnit;
 		if (selected && selected.x === x && selected.y === y) {
+			this.playSfx('select', 0.22, { detune: -400 });
 			this.model.selectedUnit = null;
 			this.clearSelections();
 			this.updateHud();
@@ -310,6 +392,7 @@ export class GameScene extends Phaser.Scene {
 
 		if (!selected && clickedUnit?.teamId === 0) {
 			this.model.selectedUnit = clickedUnit;
+			this.playSfx('select', 0.25);
 		}
 
 		this.showSelections(clickedUnit);
@@ -366,6 +449,7 @@ export class GameScene extends Phaser.Scene {
 	movePlayerUnit(unit, x, y, targetUnit) {
 		this.locked = true;
 		if (targetUnit) {
+			this.playSfx('capture', 0.48);
 			this.model.captureUnit(targetUnit);
 			this.hideUnit(targetUnit);
 		}
@@ -390,6 +474,7 @@ export class GameScene extends Phaser.Scene {
 
 		const targetUnit = this.model.getUnitAt(move.x, move.y);
 		if (targetUnit) {
+			this.playSfx('capture', 0.48);
 			this.model.captureUnit(targetUnit);
 			this.hideUnit(targetUnit);
 		}
@@ -404,6 +489,7 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	tweenUnit(unit, onComplete) {
+		this.playSfx('move', 0.26);
 		const sprite = this.unitSprites.get(unit.id);
 		const shadow = this.unitShadows.get(unit.id);
 		this.stopUnitIdle(unit);
@@ -432,10 +518,12 @@ export class GameScene extends Phaser.Scene {
 	}
 
 	showWin() {
+		this.playSfx('victory', 0.42);
 		this.showInfo(WIN_MESSAGE);
 	}
 
 	showInfo(message) {
+		if (message.startsWith('You lost!')) this.playSfx('defeat', 0.4);
 		this.locked = false;
 		this.missionWindow.setVisible(false);
 		this.infoWindow.message.setText(message);
