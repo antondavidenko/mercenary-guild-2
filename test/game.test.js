@@ -16,6 +16,7 @@ import {
 import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameFlowController } from '../src/game/model/GameFlowController.js';
 import { GameModel } from '../src/game/model/GameModel.js';
+import { BUILDING_TYPES } from '../src/game/model/data.js';
 import {
 	LANGUAGE_SETTING_KEY,
 	Localization,
@@ -40,6 +41,24 @@ import {
 	nextTeamColor,
 	saveTeamColors,
 } from '../src/game/settings/teamColors.js';
+
+test('defines the strategic building catalog in profit tiers', () => {
+	assert.deepEqual(
+		BUILDING_TYPES.map(({ name, profit, assetName }) => ({
+			name,
+			profit,
+			assetName,
+		})),
+		[
+			{ name: 'Huge Castle', profit: 'maximum', assetName: 'huge-castle' },
+			{ name: 'Medium Castle', profit: 'medium', assetName: 'medium-castle' },
+			{ name: 'Small Castle', profit: 'smallest', assetName: 'small-castle' },
+			{ name: 'Gold Mine', profit: 'maximum', assetName: 'gold-mine' },
+			{ name: 'Lumberjack', profit: 'medium', assetName: 'lumberjack' },
+			{ name: 'Farm', profit: 'smallest', assetName: 'farm' },
+		],
+	);
+});
 
 test('lays out the portrait game without changing its composition', () => {
 	const layout = calculateSceneLayout(550, 970);

@@ -473,5 +473,224 @@
 			"tileH": 59,
 			"cols": 1
 		}
+	},
+	"buildings": {
+		"buildings/blue/farm.png": {
+			"sx": 281,
+			"sy": 403,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/blue/gold-mine.png": {
+			"sx": 1,
+			"sy": 403,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/blue/huge-castle.png": {
+			"sx": 1,
+			"sy": 195,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/blue/lumberjack.png": {
+			"sx": 141,
+			"sy": 403,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/blue/medium-castle.png": {
+			"sx": 141,
+			"sy": 195,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/blue/small-castle.png": {
+			"sx": 281,
+			"sy": 195,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/display/empty-plane.png": {
+			"sx": 1,
+			"sy": 1,
+			"tileW": 278,
+			"tileH": 190,
+			"cols": 1
+		},
+		"buildings/gray/farm.png": {
+			"sx": 981,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/gray/gold-mine.png": {
+			"sx": 841,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/gray/huge-castle.png": {
+			"sx": 841,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/gray/lumberjack.png": {
+			"sx": 981,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/gray/medium-castle.png": {
+			"sx": 841,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/gray/small-castle.png": {
+			"sx": 841,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/green/farm.png": {
+			"sx": 701,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/green/gold-mine.png": {
+			"sx": 701,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/green/huge-castle.png": {
+			"sx": 281,
+			"sy": 611,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/green/lumberjack.png": {
+			"sx": 701,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/green/medium-castle.png": {
+			"sx": 421,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/green/small-castle.png": {
+			"sx": 561,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/purple/farm.png": {
+			"sx": 701,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/purple/gold-mine.png": {
+			"sx": 421,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/purple/huge-castle.png": {
+			"sx": 1,
+			"sy": 819,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/purple/lumberjack.png": {
+			"sx": 561,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/purple/medium-castle.png": {
+			"sx": 141,
+			"sy": 819,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/purple/small-castle.png": {
+			"sx": 281,
+			"sy": 819,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/red/farm.png": {
+			"sx": 141,
+			"sy": 611,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/red/gold-mine.png": {
+			"sx": 561,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/red/huge-castle.png": {
+			"sx": 421,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/red/lumberjack.png": {
+			"sx": 1,
+			"sy": 611,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/red/medium-castle.png": {
+			"sx": 421,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"buildings/red/small-castle.png": {
+			"sx": 561,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		}
 	}
 }

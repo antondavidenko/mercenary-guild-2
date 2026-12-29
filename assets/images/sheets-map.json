@@ -11,6 +11,10 @@
     {
       "name": "ui",
       "entries": "images/ui/button.png, images/ui/header.png, images/ui/logo.png, images/ui/panel.png, images/ui/window.png, images/ui/window_small.png, images/unused/button_small.png"
+    },
+    {
+      "name": "buildings",
+      "entries": "images/buildings/blue/huge-castle.png, images/buildings/blue/medium-castle.png, images/buildings/blue/small-castle.png, images/buildings/blue/gold-mine.png, images/buildings/blue/lumberjack.png, images/buildings/blue/farm.png, images/buildings/red/huge-castle.png, images/buildings/red/medium-castle.png, images/buildings/red/small-castle.png, images/buildings/red/gold-mine.png, images/buildings/red/lumberjack.png, images/buildings/red/farm.png, images/buildings/green/huge-castle.png, images/buildings/green/medium-castle.png, images/buildings/green/small-castle.png, images/buildings/green/gold-mine.png, images/buildings/green/lumberjack.png, images/buildings/green/farm.png, images/buildings/purple/huge-castle.png, images/buildings/purple/medium-castle.png, images/buildings/purple/small-castle.png, images/buildings/purple/gold-mine.png, images/buildings/purple/lumberjack.png, images/buildings/purple/farm.png, images/buildings/gray/huge-castle.png, images/buildings/gray/medium-castle.png, images/buildings/gray/small-castle.png, images/buildings/gray/gold-mine.png, images/buildings/gray/lumberjack.png, images/buildings/gray/farm.png, images/buildings/display/empty-plane.png"
     }
   ]
 }

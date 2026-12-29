@@ -1,3 +1,12 @@
+export const BUILDING_TYPES = [
+	{ buildingId: 1, name: 'Huge Castle', profit: 'maximum', assetName: 'huge-castle' },
+	{ buildingId: 2, name: 'Medium Castle', profit: 'medium', assetName: 'medium-castle' },
+	{ buildingId: 3, name: 'Small Castle', profit: 'smallest', assetName: 'small-castle' },
+	{ buildingId: 4, name: 'Gold Mine', profit: 'maximum', assetName: 'gold-mine' },
+	{ buildingId: 5, name: 'Lumberjack', profit: 'medium', assetName: 'lumberjack' },
+	{ buildingId: 6, name: 'Farm', profit: 'smallest', assetName: 'farm' },
+];
+
 export const UNIT_TYPES = [
 	{ unitId: 1, name: 'Knifeman', movement: '1 cell', movementId: 'cell1' },
 	{ unitId: 2, name: 'Count', movement: 'up to 2 cells', movementId: 'cell2' },
