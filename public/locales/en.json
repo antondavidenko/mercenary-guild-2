@@ -1,5 +1,8 @@
 {
 	"gameTitle": "Mercenary Guild",
+	"tacticalChallenge": "TACTICAL CHALLENGE",
+	"strategyChallenge": "STRATEGY CHALLENGE",
+	"options": "OPTIONS",
 	"menu": "MENU",
 	"restart": "RESTART",
 	"levels": "LEVELS",
@@ -14,6 +17,8 @@
 	"field.stones": "STONES",
 	"on": "ON",
 	"off": "OFF",
+	"back": "BACK",
+	"next": "NEXT",
 	"close": "CLOSE",
 	"language": "LANGUAGE",
 	"move": "MOVE",

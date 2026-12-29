@@ -15,7 +15,7 @@ export default defineConfig(({ command }) => ({
 			name: 'copy-game-images',
 			apply: 'build',
 			async closeBundle() {
-				for (const folder of ['images', 'spritesheets', 'sounds']) {
+				for (const folder of ['images', 'locales', 'spritesheets', 'sounds']) {
 					await cp(
 						resolve(publicRoot, folder),
 						resolve(projectRoot, 'dist', folder),

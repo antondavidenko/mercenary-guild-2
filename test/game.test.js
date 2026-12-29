@@ -21,7 +21,10 @@ import {
 	Localization,
 } from '../src/game/settings/localization.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/model/movement.js';
-import { calculateSceneLayout } from '../src/game/config/sceneLayout.js';
+import {
+	calculateModeSelectLayout,
+	calculateSceneLayout,
+} from '../src/game/config/sceneLayout.js';
 import { DARK_TILE_TINT } from '../src/game/config/sceneConfig.js';
 import {
 	DEFAULT_TEAM_COLORS,
@@ -62,6 +65,32 @@ test('scales and centers the landscape game as one fixed block', () => {
 	assert.ok(Math.abs(layout.boardX - blockX) < 0.0001);
 	assert.ok(Math.abs(layout.boardY - 44 * scale) < 0.0001);
 	assert.ok(Math.abs(layout.hudX - (blockX + 544 * scale)) < 0.0001);
+});
+
+test('lays out mode selection in separate landscape columns', () => {
+	const layout = calculateModeSelectLayout(1094, 588);
+
+	assert.equal(layout.landscape, true);
+	assert.equal(layout.width, 1094);
+	assert.equal(layout.height, 588);
+	assert.equal(layout.rootX, 0);
+	assert.equal(layout.rootY, 0);
+	assert.equal(layout.contentX, 544);
+	assert.equal(layout.contentY, -160);
+	assert.equal(layout.logoX, 272);
+	assert.equal(layout.logoY, 294);
+});
+
+test('preserves the portrait mode selection composition', () => {
+	const layout = calculateModeSelectLayout(550, 970);
+
+	assert.equal(layout.landscape, false);
+	assert.equal(layout.width, 550);
+	assert.equal(layout.height, 970);
+	assert.equal(layout.contentX, 0);
+	assert.equal(layout.contentY, 0);
+	assert.equal(layout.logoX, 272);
+	assert.equal(layout.logoY, 116);
 });
 
 test('loads the first level and keeps unit coordinates in the field', () => {

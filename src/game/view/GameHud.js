@@ -6,12 +6,12 @@ import {
 	LANDSCAPE_HEIGHT,
 	LANDSCAPE_HUD_Y,
 } from '../config/sceneLayout.js';
-import { TEAM_COLOR_VALUES } from '../settings/teamColors.js';
 
 export class GameHud {
 	constructor(scene, model, {
 		onRestart,
 		onLevelChange,
+		onOpenLevels,
 		onToggleMusic,
 		onToggleSfx,
 		isMusicEnabled,
@@ -19,17 +19,12 @@ export class GameHud {
 		playSfx,
 		localization,
 		onToggleLocale,
-		getPlayerColor,
-		getEnemyColor,
-		onCyclePlayerColor,
-		onCycleEnemyColor,
-		getFieldType,
-		onCycleFieldType,
 	}) {
 		this.scene = scene;
 		this.model = model;
 		this.onRestart = onRestart;
 		this.onLevelChange = onLevelChange;
+		this.onOpenLevels = onOpenLevels;
 		this.onToggleMusic = onToggleMusic;
 		this.onToggleSfx = onToggleSfx;
 		this.isMusicEnabled = isMusicEnabled;
@@ -37,12 +32,6 @@ export class GameHud {
 		this.playSfx = playSfx;
 		this.localization = localization;
 		this.onToggleLocale = onToggleLocale;
-		this.getPlayerColor = getPlayerColor;
-		this.getEnemyColor = getEnemyColor;
-		this.onCyclePlayerColor = onCyclePlayerColor;
-		this.onCycleEnemyColor = onCycleEnemyColor;
-		this.getFieldType = getFieldType;
-		this.onCycleFieldType = onCycleFieldType;
 	}
 
 	create() {
@@ -114,13 +103,7 @@ export class GameHud {
 			this.t('levels'),
 			408,
 			778,
-			() => {
-				const showMissionWindow = !this.missionWindow.visible;
-				this.infoWindow.setVisible(false);
-				this.menuWindow.setVisible(false);
-				this.missionWindow.setVisible(showMissionWindow);
-				this.windowBackdrop.setVisible(showMissionWindow);
-			},
+			this.onOpenLevels,
 		);
 		for (const button of [this.menuButton, this.restartButton, this.levelsButton]) {
 			button.button.setDepth(DEPTH.overlayControls);
@@ -146,28 +129,6 @@ export class GameHud {
 		button.on('pointerover', () => button.setTint(0xeeeeee));
 		button.on('pointerout', () => button.clearTint());
 		return { button, text };
-	}
-
-	createColorButton(group, label, x, y, callback, getColor) {
-		const control = this.createButton(group, label, x, y, callback);
-		control.text.setX(x - 35);
-		const indicator = this.scene.add.circle(
-			x + 92,
-			y,
-			12,
-			TEAM_COLOR_VALUES[getColor()],
-		)
-			.setStrokeStyle(3, 0x000000)
-			.setDepth(DEPTH.windowContent + 1)
-			.setInteractive({ useHandCursor: true });
-		indicator.on('pointerdown', () => {
-			this.playSfx('button', 0.35);
-			callback();
-		});
-		group.add(indicator);
-		control.indicator = indicator;
-		control.getColor = getColor;
-		return control;
 	}
 
 	drawWindows() {
@@ -211,12 +172,12 @@ export class GameHud {
 	drawMenuWindow() {
 		const group = this.scene.add.container(0, 0);
 		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window)
-			.setScale(1, 1.6);
+			.setScale(1, 1.1);
 		this.menuMusicButton = this.createButton(
 			group,
 			this.menuSettingLabel('music', this.isMusicEnabled()),
 			272,
-			225,
+			300,
 			() => {
 				this.onToggleMusic();
 				this.updateMenuButtons();
@@ -226,41 +187,9 @@ export class GameHud {
 			group,
 			this.menuSettingLabel('sfx', this.isSfxEnabled()),
 			272,
-			280,
+			365,
 			() => {
 				this.onToggleSfx();
-				this.updateMenuButtons();
-			},
-		);
-		this.playerColorButton = this.createColorButton(
-			group,
-			this.t('playerColor'),
-			272,
-			335,
-			() => {
-				this.onCyclePlayerColor();
-				this.updateMenuButtons();
-			},
-			this.getPlayerColor,
-		);
-		this.enemyColorButton = this.createColorButton(
-			group,
-			this.t('enemyColor'),
-			272,
-			390,
-			() => {
-				this.onCycleEnemyColor();
-				this.updateMenuButtons();
-			},
-			this.getEnemyColor,
-		);
-		this.fieldTypeButton = this.createButton(
-			group,
-			this.fieldTypeLabel(),
-			272,
-			445,
-			() => {
-				this.onCycleFieldType();
 				this.updateMenuButtons();
 			},
 		);
@@ -268,7 +197,7 @@ export class GameHud {
 			group,
 			this.t('language'),
 			272,
-			500,
+			430,
 			() => {
 				this.onToggleLocale();
 				this.updateLocalizedText();
@@ -278,7 +207,7 @@ export class GameHud {
 			group,
 			this.t('close'),
 			272,
-			555,
+			495,
 			() => this.closeMenu(),
 			'unused/button_small.png',
 		);
@@ -286,9 +215,6 @@ export class GameHud {
 		for (const button of [
 			this.menuMusicButton,
 			this.menuSfxButton,
-			this.playerColorButton,
-			this.enemyColorButton,
-			this.fieldTypeButton,
 			this.menuLanguageButton,
 			this.closeMenuButton,
 		]) {
@@ -459,12 +385,6 @@ export class GameHud {
 		this.menuSfxButton.text.setText(
 			this.menuSettingLabel('sfx', this.isSfxEnabled()),
 		);
-		for (const control of [this.playerColorButton, this.enemyColorButton]) {
-			control.indicator.setFillStyle(
-				TEAM_COLOR_VALUES[control.getColor()],
-			);
-		}
-		this.fieldTypeButton.text.setText(this.fieldTypeLabel());
 	}
 
 	updateLocalizedText() {
@@ -472,9 +392,6 @@ export class GameHud {
 		this.restartButton.text.setText(this.t('restart'));
 		this.levelsButton.text.setText(this.t('levels'));
 		this.closeMenuButton.text.setText(this.t('close'));
-		this.playerColorButton.text.setText(this.t('playerColor'));
-		this.enemyColorButton.text.setText(this.t('enemyColor'));
-		this.fieldTypeButton.text.setText(this.fieldTypeLabel());
 		this.menuLanguageButton.text.setText(this.t('language'));
 		for (const [index, button] of this.levelButtons.entries()) {
 			button.text.setText(this.t('level', { number: index + 1 }));
@@ -485,10 +402,6 @@ export class GameHud {
 
 	menuSettingLabel(key, enabled) {
 		return `${this.t(key)}: ${this.t(enabled ? 'on' : 'off')}`;
-	}
-
-	fieldTypeLabel() {
-		return `${this.t('fieldType')}: ${this.t(`field.${this.getFieldType()}`)}`;
 	}
 
 	t(key, replacements) {

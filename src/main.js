@@ -20,8 +20,8 @@ const game = new Phaser.Game({
 		mode: Phaser.Scale.RESIZE,
 	},
 	scene: [
-		BattleScene,
 		ModeSelectScene,
+		BattleScene,
 		StrategyScene,
 		PrepareBattleScene,
 	],

@@ -12,15 +12,9 @@ import { GameFlowController } from '../model/GameFlowController.js';
 import { GameModel } from '../model/GameModel.js';
 import {
 	loadFieldType,
-	nextFieldType,
-	saveFieldType,
 } from '../settings/fieldTypes.js';
 import { Localization, LOCALES } from '../settings/localization.js';
-import {
-	loadTeamColors,
-	nextTeamColor,
-	saveTeamColors,
-} from '../settings/teamColors.js';
+import { loadTeamColors } from '../settings/teamColors.js';
 import { GameAudio } from '../view/GameAudio.js';
 import { GameBoardView } from '../view/GameBoardView.js';
 import { GameHud } from '../view/GameHud.js';
@@ -33,8 +27,14 @@ export class BattleScene extends Phaser.Scene {
 		this.localization = new Localization();
 	}
 
-	init(data) {
+	init(data = {}) {
 		this.currentLevel = data.levelId ?? 0;
+		if (data.teamColors) {
+			this.teamColors = { ...data.teamColors };
+		}
+		if (data.fieldType) {
+			this.fieldType = data.fieldType;
+		}
 	}
 
 	preload() {
@@ -90,6 +90,9 @@ export class BattleScene extends Phaser.Scene {
 		this.hud = new GameHud(this, this.model, {
 			onRestart: () => this.restartLevel(),
 			onLevelChange: (levelId) => this.scene.restart({ levelId }),
+			onOpenLevels: () => this.scene.start('mode-select', {
+				screen: 'levels',
+			}),
 			onToggleMusic: () => this.audioController.toggleMusic(),
 			onToggleSfx: () => this.audioController.toggleSfx(),
 			isMusicEnabled: () => this.audioController.musicEnabled,
@@ -100,12 +103,6 @@ export class BattleScene extends Phaser.Scene {
 				this.localization.toggleLocale();
 				this.updatePageLocalization();
 			},
-			getPlayerColor: () => this.teamColors.player,
-			getEnemyColor: () => this.teamColors.enemy,
-			onCyclePlayerColor: () => this.cycleTeamColor('player'),
-			onCycleEnemyColor: () => this.cycleTeamColor('enemy'),
-			getFieldType: () => this.fieldType,
-			onCycleFieldType: () => this.cycleFieldType(),
 		});
 		this.flow = new GameFlowController(
 			this.model,
@@ -161,23 +158,6 @@ export class BattleScene extends Phaser.Scene {
 
 	restartLevel() {
 		this.scene.restart({ levelId: this.currentLevel });
-	}
-
-	cycleTeamColor(team) {
-		const otherTeam = team === 'player' ? 'enemy' : 'player';
-		this.teamColors[team] = nextTeamColor(
-			this.teamColors[team],
-			this.teamColors[otherTeam],
-		);
-		saveTeamColors(this.teamColors);
-		this.model.setTeamColors(this.teamColors);
-		this.board.updateUnitAssets();
-	}
-
-	cycleFieldType() {
-		this.fieldType = nextFieldType(this.fieldType);
-		saveFieldType(this.fieldType);
-		this.board.updateFieldAssets(this.fieldType);
 	}
 
 	updatePageLocalization() {

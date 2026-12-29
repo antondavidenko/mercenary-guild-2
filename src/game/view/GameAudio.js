@@ -1,22 +1,26 @@
+import Phaser from 'phaser';
 import { loadAudioSettings, saveAudioSettings } from '../settings/audioSettings.js';
 
 export class GameAudio {
 	constructor(scene) {
 		this.scene = scene;
-		const settings = loadAudioSettings();
-		this.musicEnabled = settings.musicEnabled;
-		this.sfxEnabled = settings.sfxEnabled;
+		this.loadSettings();
 	}
 
 	create() {
-		this.startBackgroundMusicAfterInteraction();
+		this.loadSettings();
+		this.startBackgroundMusic();
+		this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+			this.backgroundMusic?.stop();
+			this.backgroundMusic = null;
+		});
 	}
 
 	toggleMusic() {
 		this.musicEnabled = !this.musicEnabled;
 		saveAudioSettings(this);
 		if (this.musicEnabled) {
-			this.ensureBackgroundMusic();
+			this.startBackgroundMusic();
 		} else {
 			this.backgroundMusic?.stop();
 		}
@@ -33,9 +37,16 @@ export class GameAudio {
 		}
 	}
 
-	startBackgroundMusicAfterInteraction() {
+	startBackgroundMusic() {
 		if (this.backgroundMusic?.isPlaying) return;
-		this.scene.input.once('pointerdown', () => this.ensureBackgroundMusic());
+		if (this.scene.sound.locked) {
+			this.scene.input.once('pointerdown', () => this.ensureBackgroundMusic());
+			this.scene.sound.once(Phaser.Sound.Events.UNLOCKED, () => {
+				this.ensureBackgroundMusic();
+			});
+			return;
+		}
+		this.ensureBackgroundMusic();
 	}
 
 	ensureBackgroundMusic() {
@@ -47,5 +58,11 @@ export class GameAudio {
 			});
 		}
 		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play('medieval-theme');
+	}
+
+	loadSettings() {
+		const settings = loadAudioSettings();
+		this.musicEnabled = settings.musicEnabled;
+		this.sfxEnabled = settings.sfxEnabled;
 	}
 }

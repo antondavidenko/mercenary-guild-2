@@ -1,5 +1,8 @@
 {
 	"gameTitle": "Гільдія найманців",
+	"tacticalChallenge": "ТАКТИЧНИЙ ВИКЛИК",
+	"strategyChallenge": "СТРАТЕГІЧНИЙ ВИКЛИК",
+	"options": "НАЛАШТУВАННЯ",
 	"menu": "МЕНЮ",
 	"restart": "ЗНОВУ",
 	"levels": "РІВНІ",
@@ -14,6 +17,8 @@
 	"field.stones": "КАМІННЯ",
 	"on": "УВІМК.",
 	"off": "ВИМК.",
+	"back": "НАЗАД",
+	"next": "ДАЛІ",
 	"close": "ЗАКРИТИ",
 	"language": "МОВА",
 	"move": "ХІД",
