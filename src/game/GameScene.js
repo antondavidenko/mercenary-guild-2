@@ -38,17 +38,7 @@ export class GameScene extends Phaser.Scene {
 		for (const name of ['field', 'units', 'ui']) {
 			this.load.image(`${name}-sheet`, `spritesheets/${name}.png`);
 		}
-		for (const sound of [
-			'select',
-			'move',
-			'capture',
-			'button',
-			'victory',
-			'defeat',
-			'medieval-theme',
-		]) {
-			this.load.audio(sound, `sounds/${sound}.wav`);
-		}
+		this.load.audioSprite('game-sounds', 'sounds/sound-sprite.json');
 
 		this.load.on('progress', (progress) => {
 			const completed = Math.ceil(progress * 10);

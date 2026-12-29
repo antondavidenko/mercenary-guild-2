@@ -1,0 +1,37 @@
+{
+  "resources": [
+    "sounds/sound-sprite.ogg",
+    "sounds/sound-sprite.mp3"
+  ],
+  "spritemap": {
+    "select": {
+      "start": 0,
+      "end": 0.22
+    },
+    "move": {
+      "start": 0.27,
+      "end": 0.620023
+    },
+    "capture": {
+      "start": 0.670023,
+      "end": 1.150023
+    },
+    "button": {
+      "start": 1.200023,
+      "end": 1.320023
+    },
+    "victory": {
+      "start": 1.370023,
+      "end": 2.490068
+    },
+    "defeat": {
+      "start": 2.540068,
+      "end": 3.460068
+    },
+    "medieval-theme": {
+      "start": 3.510068,
+      "end": 11.510068,
+      "loop": true
+    }
+  }
+}

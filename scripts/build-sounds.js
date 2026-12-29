@@ -1,10 +1,15 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { execFile as execFileCallback } from 'node:child_process';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { basename, extname, resolve } from 'node:path';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
+const execFile = promisify(execFileCallback);
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
+const sourceDirectory = resolve(projectRoot, 'assets', 'sounds');
 const outputDirectory = resolve(projectRoot, 'public', 'sounds');
 const sampleRate = 22050;
+const spriteGap = 0.05;
 
 function createRandom(seed) {
 	let state = seed >>> 0;
@@ -173,9 +178,139 @@ const sounds = {
 	}),
 };
 
-await mkdir(outputDirectory, { recursive: true });
-await Promise.all(Object.entries(sounds).map(([name, samples]) => (
-	writeFile(resolve(outputDirectory, name), encodeWav(samples))
-)));
+await mkdir(sourceDirectory, { recursive: true });
+await Promise.all(Object.entries(sounds).map(async ([name, samples]) => {
+	try {
+		await writeFile(resolve(sourceDirectory, name), encodeWav(samples), { flag: 'wx' });
+	} catch (error) {
+		if (error.code !== 'EEXIST') throw error;
+	}
+}));
 
-console.log(`Generated ${Object.keys(sounds).length} sound effects.`);
+const soundFiles = (await readdir(sourceDirectory))
+	.filter((name) => extname(name).toLowerCase() === '.wav')
+	.sort((left, right) => {
+		const leftIndex = Object.keys(sounds).indexOf(left);
+		const rightIndex = Object.keys(sounds).indexOf(right);
+		if (leftIndex === -1) return rightIndex === -1 ? left.localeCompare(right) : 1;
+		if (rightIndex === -1) return -1;
+		return leftIndex - rightIndex;
+	});
+
+if (soundFiles.length === 0) {
+	throw new Error(`No WAV files found in ${sourceDirectory}.`);
+}
+
+async function probeDuration(file) {
+	const { stdout } = await execFile('ffprobe', [
+		'-v',
+		'error',
+		'-show_entries',
+		'format=duration',
+		'-of',
+		'default=noprint_wrappers=1:nokey=1',
+		file,
+	]);
+	const duration = Number.parseFloat(stdout);
+	if (!Number.isFinite(duration)) throw new Error(`Unable to read duration for ${file}.`);
+	return duration;
+}
+
+let durations;
+try {
+	durations = await Promise.all(soundFiles.map((name) => (
+		probeDuration(resolve(sourceDirectory, name))
+	)));
+} catch (error) {
+	const message = error.code === 'ENOENT'
+		? 'ffmpeg and ffprobe are required to build the sound sprite.'
+		: error.stderr?.trim() || error.message;
+	throw new Error(`Unable to inspect source audio: ${message}`, { cause: error });
+}
+
+const spritemap = {};
+let cursor = 0;
+for (const [index, name] of soundFiles.entries()) {
+	const key = basename(name, extname(name));
+	const end = cursor + durations[index];
+	spritemap[key] = {
+		start: Number(cursor.toFixed(6)),
+		end: Number(end.toFixed(6)),
+		...(key === 'medieval-theme' ? { loop: true } : {}),
+	};
+	cursor = end + (index < soundFiles.length - 1 ? spriteGap : 0);
+}
+
+const inputs = soundFiles.flatMap((name) => ['-i', resolve(sourceDirectory, name)]);
+const filters = [];
+const concatInputs = [];
+for (let index = 0; index < soundFiles.length; index += 1) {
+	filters.push(
+		`[${index}:a]aresample=${sampleRate},aformat=sample_fmts=fltp:channel_layouts=mono,`
+		+ `asetpts=PTS-STARTPTS[sound${index}]`,
+	);
+	concatInputs.push(`[sound${index}]`);
+	if (index < soundFiles.length - 1) {
+		filters.push(`anullsrc=r=${sampleRate}:cl=mono:d=${spriteGap}[gap${index}]`);
+		concatInputs.push(`[gap${index}]`);
+	}
+}
+filters.push(
+	`${concatInputs.join('')}concat=n=${concatInputs.length}:v=0:a=1[sprite]`,
+);
+
+await rm(outputDirectory, { recursive: true, force: true });
+await mkdir(outputDirectory, { recursive: true });
+
+const oggFile = resolve(outputDirectory, 'sound-sprite.ogg');
+const mp3File = resolve(outputDirectory, 'sound-sprite.mp3');
+const filter = filters.join(';');
+
+try {
+	await Promise.all([
+		execFile('ffmpeg', [
+			'-y',
+			...inputs,
+			'-filter_complex',
+			filter,
+			'-map',
+			'[sprite]',
+			'-c:a',
+			'libvorbis',
+			'-q:a',
+			'4',
+			oggFile,
+		]),
+		execFile('ffmpeg', [
+			'-y',
+			...inputs,
+			'-filter_complex',
+			filter,
+			'-map',
+			'[sprite]',
+			'-c:a',
+			'libmp3lame',
+			'-q:a',
+			'4',
+			mp3File,
+		]),
+	]);
+} catch (error) {
+	const message = error.code === 'ENOENT'
+		? 'ffmpeg and ffprobe are required to build the sound sprite.'
+		: error.stderr?.trim() || error.message;
+	throw new Error(`Unable to build sound sprite: ${message}`, { cause: error });
+}
+
+await writeFile(
+	resolve(outputDirectory, 'sound-sprite.json'),
+	`${JSON.stringify({
+		resources: [
+			'sounds/sound-sprite.ogg',
+			'sounds/sound-sprite.mp3',
+		],
+		spritemap,
+	}, null, 2)}\n`,
+);
+
+console.log(`Built sound sprite from ${soundFiles.length} source files.`);

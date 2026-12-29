@@ -28,7 +28,9 @@ export class GameAudio {
 	}
 
 	playSfx(key, volume, options = {}) {
-		if (this.sfxEnabled) this.scene.sound.play(key, { ...options, volume });
+		if (this.sfxEnabled) {
+			this.scene.sound.playAudioSprite('game-sounds', key, { ...options, volume });
+		}
 	}
 
 	startBackgroundMusicAfterInteraction() {
@@ -39,11 +41,11 @@ export class GameAudio {
 	ensureBackgroundMusic() {
 		if (!this.musicEnabled) return;
 		if (!this.backgroundMusic) {
-			this.backgroundMusic = this.scene.sound.add('medieval-theme', {
+			this.backgroundMusic = this.scene.sound.addAudioSprite('game-sounds', {
 				loop: true,
 				volume: 0.16,
 			});
 		}
-		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play();
+		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play('medieval-theme');
 	}
 }
