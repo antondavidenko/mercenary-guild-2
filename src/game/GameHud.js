@@ -47,7 +47,7 @@ export class GameHud {
 	drawMonitors() {
 		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
 		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2 + 205, DEPTH.panel);
-		this.sprite(this.top, 'ui/logo.png', 272, 44, DEPTH.panel).setScale(0.6);
+		this.sprite(this.top, 'ui/logo.png', 272, 56, DEPTH.panel).setScale(0.45);
 		this.sprite(this.bottom, 'ui/panel.png', 272, 645, DEPTH.panel);
 		this.monitors = [
 			this.drawMonitor(50, 665.5),
@@ -82,7 +82,7 @@ export class GameHud {
 		this.menuButton = this.createButton(
 			this.menuControl,
 			this.t('menu'),
-			440,
+			460,
 			104,
 			() => this.openMenu(),
 			'unused/button_small.png',
@@ -231,11 +231,11 @@ export class GameHud {
 	drawInfoWindow() {
 		const group = this.scene.add.container(0, 0);
 		const background = this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window);
-		const header = this.sprite(group, 'ui/header.png', 272, 105, DEPTH.windowContent)
-			.setScale(0.8);
-		const logo = this.sprite(group, 'ui/logo.png', 272, 235, DEPTH.windowContent)
-			.setScale(0.8);
-		const text = this.scene.add.text(270, 330, '', {
+		const header = this.sprite(group, 'ui/header.png', 272, 95, DEPTH.windowContent)
+			.setScale(0.72);
+		const logo = this.sprite(group, 'ui/logo.png', 272, 260, DEPTH.windowContent)
+			.setScale(0.38);
+		const text = this.scene.add.text(270, 375, '', {
 			align: 'center',
 			color: '#000000',
 			fontFamily: 'Arial',
