@@ -7,6 +7,11 @@ import { GameModel } from './GameModel.js';
 import { Localization, LOCALES } from './localization.js';
 import { BACKGROUND_COLOR } from './sceneConfig.js';
 import {
+	loadTeamColors,
+	nextTeamColor,
+	saveTeamColors,
+} from './teamColors.js';
+import {
 	BASE_HEIGHT,
 	BASE_WIDTH,
 	LANDSCAPE_HEIGHT,
@@ -69,7 +74,12 @@ export class GameScene extends Phaser.Scene {
 			]),
 		));
 		this.updatePageLocalization();
-		this.model = new GameModel(this.currentLevel);
+		this.model = new GameModel(
+			this.currentLevel,
+			Math.random,
+			this.teamColors ?? loadTeamColors(),
+		);
+		this.teamColors = { ...this.model.teamColors };
 		this.board = new GameBoardView(this, this.model);
 		this.hud = new GameHud(this, this.model, {
 			onRestart: () => this.restartLevel(),
@@ -84,6 +94,10 @@ export class GameScene extends Phaser.Scene {
 				this.localization.toggleLocale();
 				this.updatePageLocalization();
 			},
+			getPlayerColor: () => this.teamColors.player,
+			getEnemyColor: () => this.teamColors.enemy,
+			onCyclePlayerColor: () => this.cycleTeamColor('player'),
+			onCycleEnemyColor: () => this.cycleTeamColor('enemy'),
 		});
 		this.flow = new GameFlowController(
 			this.model,
@@ -139,6 +153,17 @@ export class GameScene extends Phaser.Scene {
 
 	restartLevel() {
 		this.scene.restart({ levelId: this.currentLevel });
+	}
+
+	cycleTeamColor(team) {
+		const otherTeam = team === 'player' ? 'enemy' : 'player';
+		this.teamColors[team] = nextTeamColor(
+			this.teamColors[team],
+			this.teamColors[otherTeam],
+		);
+		saveTeamColors(this.teamColors);
+		this.model.setTeamColors(this.teamColors);
+		this.board.updateUnitAssets();
 	}
 
 	updatePageLocalization() {

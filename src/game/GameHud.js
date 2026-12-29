@@ -6,6 +6,7 @@ import {
 	LANDSCAPE_HEIGHT,
 	LANDSCAPE_HUD_Y,
 } from './sceneLayout.js';
+import { TEAM_COLOR_VALUES } from './teamColors.js';
 
 export class GameHud {
 	constructor(scene, model, {
@@ -18,6 +19,10 @@ export class GameHud {
 		playSfx,
 		localization,
 		onToggleLocale,
+		getPlayerColor,
+		getEnemyColor,
+		onCyclePlayerColor,
+		onCycleEnemyColor,
 	}) {
 		this.scene = scene;
 		this.model = model;
@@ -30,6 +35,10 @@ export class GameHud {
 		this.playSfx = playSfx;
 		this.localization = localization;
 		this.onToggleLocale = onToggleLocale;
+		this.getPlayerColor = getPlayerColor;
+		this.getEnemyColor = getEnemyColor;
+		this.onCyclePlayerColor = onCyclePlayerColor;
+		this.onCycleEnemyColor = onCycleEnemyColor;
 	}
 
 	create() {
@@ -135,6 +144,28 @@ export class GameHud {
 		return { button, text };
 	}
 
+	createColorButton(group, label, x, y, callback, getColor) {
+		const control = this.createButton(group, label, x, y, callback);
+		control.text.setX(x - 35);
+		const indicator = this.scene.add.circle(
+			x + 92,
+			y,
+			12,
+			TEAM_COLOR_VALUES[getColor()],
+		)
+			.setStrokeStyle(3, 0x000000)
+			.setDepth(DEPTH.windowContent + 1)
+			.setInteractive({ useHandCursor: true });
+		indicator.on('pointerdown', () => {
+			this.playSfx('button', 0.35);
+			callback();
+		});
+		group.add(indicator);
+		control.indicator = indicator;
+		control.getColor = getColor;
+		return control;
+	}
+
 	drawWindows() {
 		this.windowBackdrop = this.scene.add.rectangle(
 			this.scene.scale.width / 2,
@@ -176,12 +207,12 @@ export class GameHud {
 	drawMenuWindow() {
 		const group = this.scene.add.container(0, 0);
 		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window)
-			.setScale(1, 1.25);
+			.setScale(1, 1.6);
 		this.menuMusicButton = this.createButton(
 			group,
 			this.menuSettingLabel('music', this.isMusicEnabled()),
 			272,
-			300,
+			250,
 			() => {
 				this.onToggleMusic();
 				this.updateMenuButtons();
@@ -191,17 +222,39 @@ export class GameHud {
 			group,
 			this.menuSettingLabel('sfx', this.isSfxEnabled()),
 			272,
-			365,
+			315,
 			() => {
 				this.onToggleSfx();
 				this.updateMenuButtons();
 			},
 		);
+		this.playerColorButton = this.createColorButton(
+			group,
+			this.t('playerColor'),
+			272,
+			380,
+			() => {
+				this.onCyclePlayerColor();
+				this.updateMenuButtons();
+			},
+			this.getPlayerColor,
+		);
+		this.enemyColorButton = this.createColorButton(
+			group,
+			this.t('enemyColor'),
+			272,
+			445,
+			() => {
+				this.onCycleEnemyColor();
+				this.updateMenuButtons();
+			},
+			this.getEnemyColor,
+		);
 		this.menuLanguageButton = this.createButton(
 			group,
 			this.t('language'),
 			272,
-			430,
+			510,
 			() => {
 				this.onToggleLocale();
 				this.updateLocalizedText();
@@ -211,7 +264,7 @@ export class GameHud {
 			group,
 			this.t('close'),
 			272,
-			495,
+			575,
 			() => this.closeMenu(),
 			'unused/button_small.png',
 		);
@@ -219,6 +272,8 @@ export class GameHud {
 		for (const button of [
 			this.menuMusicButton,
 			this.menuSfxButton,
+			this.playerColorButton,
+			this.enemyColorButton,
 			this.menuLanguageButton,
 			this.closeMenuButton,
 		]) {
@@ -388,6 +443,11 @@ export class GameHud {
 		this.menuSfxButton.text.setText(
 			this.menuSettingLabel('sfx', this.isSfxEnabled()),
 		);
+		for (const control of [this.playerColorButton, this.enemyColorButton]) {
+			control.indicator.setFillStyle(
+				TEAM_COLOR_VALUES[control.getColor()],
+			);
+		}
 	}
 
 	updateLocalizedText() {
@@ -395,6 +455,8 @@ export class GameHud {
 		this.restartButton.text.setText(this.t('restart'));
 		this.levelsButton.text.setText(this.t('levels'));
 		this.closeMenuButton.text.setText(this.t('close'));
+		this.playerColorButton.text.setText(this.t('playerColor'));
+		this.enemyColorButton.text.setText(this.t('enemyColor'));
 		this.menuLanguageButton.text.setText(this.t('language'));
 		for (const [index, button] of this.levelButtons.entries()) {
 			button.text.setText(this.t('level', { number: index + 1 }));

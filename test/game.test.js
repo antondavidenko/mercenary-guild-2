@@ -15,6 +15,13 @@ import {
 } from '../src/game/localization.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
 import { calculateSceneLayout } from '../src/game/sceneLayout.js';
+import {
+	DEFAULT_TEAM_COLORS,
+	TEAM_COLOR_SETTING_KEYS,
+	loadTeamColors,
+	nextTeamColor,
+	saveTeamColors,
+} from '../src/game/teamColors.js';
 
 test('lays out the portrait game without changing its composition', () => {
 	const layout = calculateSceneLayout(550, 970);
@@ -58,6 +65,52 @@ test('loads the first level and keeps unit coordinates in the field', () => {
 	assert.equal(model.getUnitAt(5, 2)?.unitId, 1);
 	assert.equal(model.getAsset(model.getUnitAt(2, 3)), 'units/blue/blue2.png');
 	assert.equal(model.getAsset(model.getUnitAt(5, 2)), 'units/red/red1.png');
+});
+
+test('uses selected team colors for unit assets', () => {
+	const model = new GameModel(0, Math.random, {
+		player: 'green',
+		enemy: 'purple',
+	});
+
+	assert.equal(model.getAsset(model.getUnitAt(2, 3)), 'units/green/green2.png');
+	assert.equal(model.getAsset(model.getUnitAt(5, 2)), 'units/purple/purple1.png');
+});
+
+test('cycles team colors without selecting the opposing color', () => {
+	assert.equal(nextTeamColor('blue', 'red'), 'green');
+	assert.equal(nextTeamColor('purple', 'blue'), 'red');
+});
+
+test('loads and saves distinct team colors', () => {
+	const values = new Map();
+	const storage = {
+		getItem: (key) => values.get(key) ?? null,
+		setItem: (key, value) => values.set(key, value),
+	};
+
+	assert.deepEqual(loadTeamColors(storage), DEFAULT_TEAM_COLORS);
+	saveTeamColors({ player: 'green', enemy: 'purple' }, storage);
+
+	assert.equal(values.get(TEAM_COLOR_SETTING_KEYS.player), 'green');
+	assert.equal(values.get(TEAM_COLOR_SETTING_KEYS.enemy), 'purple');
+	assert.deepEqual(loadTeamColors(storage), {
+		player: 'green',
+		enemy: 'purple',
+	});
+});
+
+test('repairs saved team colors when they are the same', () => {
+	const values = new Map([
+		[TEAM_COLOR_SETTING_KEYS.player, 'green'],
+		[TEAM_COLOR_SETTING_KEYS.enemy, 'green'],
+	]);
+	const storage = { getItem: (key) => values.get(key) ?? null };
+
+	assert.deepEqual(loadTeamColors(storage), {
+		player: 'green',
+		enemy: 'red',
+	});
 });
 
 test('calculates movement areas for each movement type', () => {
@@ -183,6 +236,38 @@ test('draws a non-interactive compressed row above the board', () => {
 	assert.equal(gradient.colors[4], 1);
 	assert.equal(gradient.colors[7], 0);
 	assert.deepEqual(gradient.rect, [0, 59.2, 544, 40.8]);
+});
+
+test('faces enemy unit sprites toward the player at runtime', () => {
+	const units = [
+		{ id: 1, unitId: 1, teamId: 0, x: 1, y: 2 },
+		{ id: 2, unitId: 1, teamId: 1, x: 6, y: 2 },
+	];
+	const sprites = [];
+	const board = new GameBoardView({}, {
+		units,
+		tileSize: 68,
+		getAsset: () => 'units/test.png',
+	});
+	board.sprite = (asset) => {
+		const sprite = {
+			setDisplaySize() { return this; },
+			setOrigin() { return this; },
+			setScale() { return this; },
+			setFlipX(value) {
+				this.flipX = value;
+				return this;
+			},
+		};
+		sprites.push({ asset, sprite });
+		return sprite;
+	};
+	board.startUnitIdle = () => {};
+
+	board.drawUnits();
+
+	assert.equal(board.unitSprites.get(1).flipX, false);
+	assert.equal(board.unitSprites.get(2).flipX, true);
 });
 
 test('re-sorts unit sprites while a unit changes cells', () => {

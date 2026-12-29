@@ -6,7 +6,7 @@
     },
     {
       "name": "units",
-      "entries": "images/units/blue/blue1.png, images/units/blue/blue2.png, images/units/blue/blue3.png, images/units/blue/blue4.png, images/units/blue/blue5.png, images/units/blue/blue6.png, images/units/red/red1.png, images/units/red/red2.png, images/units/red/red3.png, images/units/red/red4.png, images/units/red/red5.png, images/units/red/red6.png, images/units/icons/ico1.png, images/units/icons/ico2.png, images/units/icons/ico3.png, images/units/icons/ico4.png, images/units/icons/ico5.png, images/units/icons/ico6.png, images/units/shadow.png"
+      "entries": "images/units/blue/blue1.png, images/units/blue/blue2.png, images/units/blue/blue3.png, images/units/blue/blue4.png, images/units/blue/blue5.png, images/units/blue/blue6.png, images/units/red/red1.png, images/units/red/red2.png, images/units/red/red3.png, images/units/red/red4.png, images/units/red/red5.png, images/units/red/red6.png, images/units/green/green1.png, images/units/green/green2.png, images/units/green/green3.png, images/units/green/green4.png, images/units/green/green5.png, images/units/green/green6.png, images/units/purple/purple1.png, images/units/purple/purple2.png, images/units/purple/purple3.png, images/units/purple/purple4.png, images/units/purple/purple5.png, images/units/purple/purple6.png, images/units/icons/ico1.png, images/units/icons/ico2.png, images/units/icons/ico3.png, images/units/icons/ico4.png, images/units/icons/ico5.png, images/units/icons/ico6.png, images/units/shadow.png"
     },
     {
       "name": "ui",

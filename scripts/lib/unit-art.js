@@ -57,7 +57,7 @@ export async function extractRegion(sourcePath, region) {
 		.toBuffer();
 }
 
-export async function tintBlueToRed(input) {
+async function tintBlue(input, transform) {
 	const { data, info } = await sharp(input)
 		.ensureAlpha()
 		.raw()
@@ -68,11 +68,36 @@ export async function tintBlueToRed(input) {
 		const green = data[index + 1];
 		const blue = data[index + 2];
 		if (data[index + 3] && blue > red * 1.15 && blue > green * 1.05) {
-			data[index] = Math.min(255, Math.round(blue * 1.08));
-			data[index + 1] = Math.round(green * 0.42);
-			data[index + 2] = Math.round(red * 0.35);
+			const [nextRed, nextGreen, nextBlue] = transform(red, green, blue);
+			data[index] = Math.min(255, Math.round(nextRed));
+			data[index + 1] = Math.min(255, Math.round(nextGreen));
+			data[index + 2] = Math.min(255, Math.round(nextBlue));
 		}
 	}
 
 	return sharp(data, { raw: info }).png().toBuffer();
+}
+
+export function tintBlueToRed(input) {
+	return tintBlue(input, (red, green, blue) => [
+		blue * 1.08,
+		green * 0.42,
+		red * 0.35,
+	]);
+}
+
+export function tintBlueToGreen(input) {
+	return tintBlue(input, (red, green, blue) => [
+		red * 0.45,
+		blue * 0.96,
+		green * 0.68,
+	]);
+}
+
+export function tintBlueToPurple(input) {
+	return tintBlue(input, (red, green, blue) => [
+		blue * 0.78,
+		green * 0.42,
+		blue * 1.02,
+	]);
 }

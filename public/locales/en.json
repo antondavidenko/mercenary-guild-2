@@ -6,6 +6,8 @@
 	"level": "LEVEL {number}",
 	"music": "MUSIC",
 	"sfx": "SFX",
+	"playerColor": "PLAYER COLOR",
+	"enemyColor": "ENEMY COLOR",
 	"on": "ON",
 	"off": "OFF",
 	"close": "CLOSE",

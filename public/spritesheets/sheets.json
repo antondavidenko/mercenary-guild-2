@@ -72,46 +72,130 @@
 			"tileH": 204,
 			"cols": 1
 		},
-		"units/icons/ico1.png": {
+		"units/green/green1.png": {
 			"sx": 561,
 			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/green/green2.png": {
+			"sx": 561,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/green/green3.png": {
+			"sx": 561,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/green/green4.png": {
+			"sx": 1,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/green/green5.png": {
+			"sx": 141,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/green/green6.png": {
+			"sx": 281,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/icons/ico1.png": {
+			"sx": 1,
+			"sy": 833,
 			"tileW": 140,
 			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico2.png": {
-			"sx": 561,
-			"sy": 145,
+			"sx": 145,
+			"sy": 833,
 			"tileW": 140,
 			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico3.png": {
-			"sx": 561,
-			"sy": 289,
+			"sx": 289,
+			"sy": 833,
 			"tileW": 140,
 			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico4.png": {
-			"sx": 561,
-			"sy": 433,
+			"sx": 433,
+			"sy": 833,
 			"tileW": 140,
 			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico5.png": {
-			"sx": 561,
-			"sy": 577,
+			"sx": 577,
+			"sy": 833,
 			"tileW": 140,
 			"tileH": 140,
 			"cols": 1
 		},
 		"units/icons/ico6.png": {
-			"sx": 1,
-			"sy": 625,
+			"sx": 721,
+			"sy": 833,
 			"tileW": 140,
 			"tileH": 140,
+			"cols": 1
+		},
+		"units/purple/purple1.png": {
+			"sx": 421,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/purple/purple2.png": {
+			"sx": 561,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/purple/purple3.png": {
+			"sx": 701,
+			"sy": 1,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/purple/purple4.png": {
+			"sx": 701,
+			"sy": 209,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/purple/purple5.png": {
+			"sx": 701,
+			"sy": 417,
+			"tileW": 136,
+			"tileH": 204,
+			"cols": 1
+		},
+		"units/purple/purple6.png": {
+			"sx": 701,
+			"sy": 625,
+			"tileW": 136,
+			"tileH": 204,
 			"cols": 1
 		},
 		"units/red/red1.png": {
@@ -157,8 +241,8 @@
 			"cols": 1
 		},
 		"units/shadow.png": {
-			"sx": 145,
-			"sy": 625,
+			"sx": 865,
+			"sy": 1,
 			"tileW": 96,
 			"tileH": 48,
 			"cols": 1

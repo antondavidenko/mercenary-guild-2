@@ -2,7 +2,13 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { extractRegion, findCharacterBounds, tintBlueToRed } from './lib/unit-art.js';
+import {
+	extractRegion,
+	findCharacterBounds,
+	tintBlueToGreen,
+	tintBlueToPurple,
+	tintBlueToRed,
+} from './lib/unit-art.js';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const unitsDir = join(projectRoot, 'assets/images/units');
@@ -12,6 +18,12 @@ const tileHeight = 136;
 const spriteHeight = tileHeight + 68;
 const groundInset = 8;
 const targetTallestUnitHeight = 190;
+const teams = [
+	{ name: 'blue' },
+	{ name: 'red', tint: tintBlueToRed },
+	{ name: 'green', tint: tintBlueToGreen },
+	{ name: 'purple', tint: tintBlueToPurple },
+];
 
 async function makeSprite(input, scale) {
 	const sourceMetadata = await sharp(input).metadata();
@@ -67,8 +79,8 @@ async function makeShadow() {
 		.toBuffer();
 }
 
-for (const directory of ['blue', 'red']) {
-	await mkdir(join(unitsDir, directory), { recursive: true });
+for (const { name } of teams) {
+	await mkdir(join(unitsDir, name), { recursive: true });
 }
 
 const characterBounds = await findCharacterBounds(spriteSourcePath);
@@ -85,13 +97,13 @@ await sharp(await makeShadow()).toFile(join(unitsDir, 'shadow.png'));
 for (let type = 1; type <= characters.length; type += 1) {
 	const character = characters[type - 1];
 	const blue = await makeSprite(character, characterScale);
-	const red = await sharp(await tintBlueToRed(blue))
-		.flop()
-		.png()
-		.toBuffer();
 
-	await sharp(blue).toFile(join(unitsDir, 'blue', `blue${type}.png`));
-	await sharp(red).toFile(join(unitsDir, 'red', `red${type}.png`));
+	for (const team of teams) {
+		const colored = team.tint ? await team.tint(blue) : blue;
+		await sharp(colored).toFile(
+			join(unitsDir, team.name, `${team.name}${type}.png`),
+		);
+	}
 }
 
-console.log('Generated six 2x blue and red unit designs and a shadow.');
+console.log('Generated six 2x blue, red, green, and purple unit designs and a shadow.');

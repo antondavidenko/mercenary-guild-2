@@ -130,10 +130,22 @@ export class GameBoardView {
 				x,
 				y,
 				this.unitDepth(y),
-			).setOrigin(0.5, 1).setScale(UNIT_SCALE);
+			)
+				.setOrigin(0.5, 1)
+				.setScale(UNIT_SCALE)
+				.setFlipX(unit.teamId === 1);
 			this.unitShadows.set(unit.id, shadow);
 			this.unitSprites.set(unit.id, sprite);
 			this.startUnitIdle(unit);
+		}
+	}
+
+	updateUnitAssets() {
+		for (const unit of this.model.units) {
+			this.unitSprites.get(unit.id)?.setTexture(
+				'units-sheet',
+				this.model.getAsset(unit),
+			);
 		}
 	}
 

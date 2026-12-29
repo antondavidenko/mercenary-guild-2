@@ -1,7 +1,8 @@
 import { LEVELS, UNIT_TYPES } from './data.js';
+import { DEFAULT_TEAM_COLORS } from './teamColors.js';
 
 export class GameModel {
-	constructor(levelId = 0, random = Math.random) {
+	constructor(levelId = 0, random = Math.random, teamColors = DEFAULT_TEAM_COLORS) {
 		this.levelId = levelId;
 		this.fieldWidth = 8;
 		this.fieldHeight = 8;
@@ -10,6 +11,7 @@ export class GameModel {
 		this.units = [];
 		this.field = [];
 		this.random = random;
+		this.setTeamColors(teamColors);
 		this.resetLevel(levelId);
 	}
 
@@ -62,8 +64,15 @@ export class GameModel {
 	}
 
 	getAsset(unit) {
-		const team = unit.teamId === 0 ? 'blue' : 'red';
+		const team = unit.teamId === 0 ? this.teamColors.player : this.teamColors.enemy;
 		return `units/${team}/${team}${unit.unitId}.png`;
+	}
+
+	setTeamColors(teamColors) {
+		if (teamColors.player === teamColors.enemy) {
+			throw new RangeError('Player and enemy colors must be different.');
+		}
+		this.teamColors = { ...teamColors };
 	}
 
 	getType(unit) {
