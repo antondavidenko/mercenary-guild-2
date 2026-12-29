@@ -167,28 +167,35 @@
 	"ui": {
 		"ui/button.png": {
 			"sx": 363,
-			"sy": 607,
+			"sy": 586,
 			"tileW": 271,
 			"tileH": 59,
 			"cols": 1
 		},
-		"ui/logo.png": {
+		"ui/header.png": {
 			"sx": 1,
 			"sy": 1,
 			"tileW": 545,
-			"tileH": 393,
+			"tileH": 220,
+			"cols": 1
+		},
+		"ui/logo.png": {
+			"sx": 1,
+			"sy": 225,
+			"tileW": 545,
+			"tileH": 148,
 			"cols": 1
 		},
 		"ui/panel.png": {
 			"sx": 1,
-			"sy": 398,
+			"sy": 377,
 			"tileW": 544,
 			"tileH": 205,
 			"cols": 1
 		},
 		"ui/window_small.png": {
 			"sx": 1,
-			"sy": 607,
+			"sy": 586,
 			"tileW": 358,
 			"tileH": 263,
 			"cols": 1

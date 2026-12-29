@@ -10,7 +10,7 @@
     },
     {
       "name": "ui",
-      "entries": "images/ui/button.png, images/ui/logo.png, images/ui/panel.png, images/ui/window.png, images/ui/window_small.png"
+      "entries": "images/ui/button.png, images/ui/header.png, images/ui/logo.png, images/ui/panel.png, images/ui/window.png, images/ui/window_small.png"
     }
   ]
 }

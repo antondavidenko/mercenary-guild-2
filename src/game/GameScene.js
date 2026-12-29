@@ -19,6 +19,7 @@ const UNIT_SCALE = 0.5;
 const UNIT_OFFSET_Y = -10;
 const UNIT_SHADOW_OFFSET_Y = 12;
 const BOARD_OFFSET_Y = 100;
+const WIN_MESSAGE = 'CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another';
 
 export class GameScene extends Phaser.Scene {
 	constructor() {
@@ -194,7 +195,7 @@ export class GameScene extends Phaser.Scene {
 
 	drawHud() {
 		this.sprite('ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
-		this.sprite('ui/logo.png', 272, BOARD_OFFSET_Y / 2 - 80, DEPTH.panel).setScale(0.6);
+		this.sprite('ui/logo.png', 272, 44, DEPTH.panel).setScale(0.6);
 		this.sprite('ui/panel.png', 272, 645, DEPTH.panel);
 		this.hudMonitors = [
 			this.drawHudMonitor(50, 600 + BOARD_OFFSET_Y),
@@ -272,7 +273,8 @@ export class GameScene extends Phaser.Scene {
 
 	drawInfoWindow() {
 		const background = this.sprite('ui/window_small.png', 272, 400, DEPTH.window);
-		const logo = this.sprite('ui/logo.png', 272, 150, DEPTH.windowContent).setScale(0.8);
+		const header = this.sprite('ui/header.png', 272, 105, DEPTH.windowContent).setScale(0.8);
+		const logo = this.sprite('ui/logo.png', 272, 235, DEPTH.windowContent).setScale(0.8);
 		const text = this.add.text(270, 330, '', {
 			align: 'center',
 			color: '#000000',
@@ -282,7 +284,8 @@ export class GameScene extends Phaser.Scene {
 			lineSpacing: 4,
 			wordWrap: { width: 320 },
 		}).setOrigin(0.5, 0).setDepth(DEPTH.windowContent);
-		const container = this.add.container(0, 0, [background, logo, text]).setDepth(DEPTH.window);
+		const container = this.add.container(0, 0, [background, header, logo, text])
+			.setDepth(DEPTH.window);
 		container.message = text;
 		return container;
 	}
@@ -375,13 +378,13 @@ export class GameScene extends Phaser.Scene {
 
 	makeCpuMove() {
 		if (this.model.getUnitsByTeam(1).length === 0) {
-			this.showInfo('CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another');
+			this.showWin();
 			return;
 		}
 
 		const move = calculateCpuMove(this.model);
 		if (!move) {
-			this.showInfo('CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another');
+			this.showWin();
 			return;
 		}
 
@@ -426,6 +429,10 @@ export class GameScene extends Phaser.Scene {
 				onComplete();
 			},
 		});
+	}
+
+	showWin() {
+		this.showInfo(WIN_MESSAGE);
 	}
 
 	showInfo(message) {

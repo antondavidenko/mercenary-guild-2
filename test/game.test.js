@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameModel } from '../src/game/GameModel.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
 
@@ -53,4 +54,19 @@ test('random level places every unit in a unique field cell', () => {
 
 	assert.equal(new Set(occupied).size, model.units.length);
 	assert.equal(model.units.length, 19);
+});
+
+test('win development cheat shows the victory window', () => {
+	let winsShown = 0;
+	const target = {};
+	const game = {
+		scene: {
+			getScene: () => ({ showWin: () => { winsShown += 1; } }),
+		},
+	};
+
+	registerDevCheats(game, target);
+
+	assert.equal(target.win, 'Victory window shown.');
+	assert.equal(winsShown, 1);
 });

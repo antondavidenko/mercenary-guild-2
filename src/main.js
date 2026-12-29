@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GameScene } from './game/GameScene.js';
+import { registerDevCheats } from './game/devCheats.js';
 
-new Phaser.Game({
+const game = new Phaser.Game({
 	type: Phaser.AUTO,
 	parent: 'gameContainer',
 	width: 550,
@@ -18,3 +19,7 @@ new Phaser.Game({
 	},
 	scene: GameScene,
 });
+
+if (import.meta.env.DEV) {
+	registerDevCheats(game);
+}
