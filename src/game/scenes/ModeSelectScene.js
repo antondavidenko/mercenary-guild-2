@@ -6,6 +6,11 @@ import {
 	calculateModeSelectLayout,
 } from '../config/sceneLayout.js';
 import {
+	loadDifficulty,
+	nextDifficulty,
+	saveDifficulty,
+} from '../settings/difficulty.js';
+import {
 	loadFieldType,
 	nextFieldType,
 	saveFieldType,
@@ -60,9 +65,11 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.root = this.add.container(0, 0);
 		this.teamColors = loadTeamColors();
 		this.fieldType = loadFieldType();
+		this.difficulty = loadDifficulty();
 		this.drawBackground();
 		this.drawDefaultScreen();
 		this.drawTacticalScreen();
+		this.drawStrategyScreen();
 		this.drawOptionsScreen();
 		this.audioController.create();
 		this.layoutScene();
@@ -116,7 +123,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			'strategyChallenge',
 			272,
 			440,
-			() => this.scene.start('strategy'),
+			() => this.openStrategy(),
 		);
 		this.optionsButton = this.createButton(
 			this.defaultScreen,
@@ -197,6 +204,44 @@ export class ModeSelectScene extends Phaser.Scene {
 		);
 		this.levelBackButton.button.setScale(0.7);
 		this.levelSelectScreen.setVisible(false);
+	}
+
+	drawStrategyScreen() {
+		this.strategyScreen = this.add.container(0, 0).setDepth(DEPTH.controls);
+		this.root.add(this.strategyScreen);
+
+		this.strategyPlayerColorButton = this.createColorButton(
+			this.strategyScreen,
+			'playerColor',
+			272,
+			300,
+			() => this.cycleTeamColor('player'),
+			'player',
+		);
+		this.difficultyButton = this.createButton(
+			this.strategyScreen,
+			'difficulty',
+			272,
+			390,
+			() => this.cycleDifficulty(),
+		);
+		this.strategyStartButton = this.createButton(
+			this.strategyScreen,
+			'start',
+			272,
+			505,
+			() => this.startStrategy(),
+		);
+		this.strategyBackButton = this.createButton(
+			this.strategyScreen,
+			'back',
+			272,
+			595,
+			() => this.closeStrategy(),
+			'unused/button_small.png',
+		);
+		this.strategyBackButton.button.setScale(0.7);
+		this.strategyScreen.setVisible(false);
 	}
 
 	drawOptionsScreen() {
@@ -313,6 +358,7 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.defaultScreen.setVisible(false);
 		this.optionsScreen.setVisible(false);
 		this.levelSelectScreen.setVisible(false);
+		this.strategyScreen.setVisible(false);
 		this.tacticalScreen.setVisible(true);
 	}
 
@@ -320,6 +366,7 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.defaultScreen.setVisible(false);
 		this.optionsScreen.setVisible(false);
 		this.tacticalScreen.setVisible(false);
+		this.strategyScreen.setVisible(false);
 		this.levelSelectScreen.setVisible(true);
 	}
 
@@ -327,7 +374,28 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.tacticalScreen.setVisible(false);
 		this.levelSelectScreen.setVisible(false);
 		this.optionsScreen.setVisible(false);
+		this.strategyScreen.setVisible(false);
 		this.defaultScreen.setVisible(true);
+	}
+
+	openStrategy() {
+		this.defaultScreen.setVisible(false);
+		this.tacticalScreen.setVisible(false);
+		this.levelSelectScreen.setVisible(false);
+		this.optionsScreen.setVisible(false);
+		this.strategyScreen.setVisible(true);
+	}
+
+	closeStrategy() {
+		this.strategyScreen.setVisible(false);
+		this.defaultScreen.setVisible(true);
+	}
+
+	startStrategy() {
+		this.scene.start('strategy', {
+			teamColors: { ...this.teamColors },
+			difficulty: this.difficulty,
+		});
 	}
 
 	startBattle(levelId) {
@@ -345,7 +413,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			this.teamColors[otherTeam],
 		);
 		saveTeamColors(this.teamColors);
-		this.updateTacticalColors();
+		this.updateTeamColorIndicators();
 	}
 
 	cycleFieldType() {
@@ -360,8 +428,24 @@ export class ModeSelectScene extends Phaser.Scene {
 		);
 	}
 
-	updateTacticalColors() {
-		for (const control of [this.playerColorButton, this.enemyColorButton]) {
+	updateDifficultyText() {
+		this.difficultyButton.text.setText(
+			`${this.localization.t('difficulty')}: ${this.localization.t(`difficulty.${this.difficulty}`)}`,
+		);
+	}
+
+	cycleDifficulty() {
+		this.difficulty = nextDifficulty(this.difficulty);
+		saveDifficulty(this.difficulty);
+		this.updateDifficultyText();
+	}
+
+	updateTeamColorIndicators() {
+		for (const control of [
+			this.playerColorButton,
+			this.enemyColorButton,
+			this.strategyPlayerColorButton,
+		]) {
 			control.indicator.setFillStyle(
 				TEAM_COLOR_VALUES[this.teamColors[control.team]],
 			);
@@ -372,6 +456,7 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.defaultScreen.setVisible(false);
 		this.tacticalScreen.setVisible(false);
 		this.levelSelectScreen.setVisible(false);
+		this.strategyScreen.setVisible(false);
 		this.optionsScreen.setVisible(true);
 	}
 
@@ -379,6 +464,7 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.defaultScreen.setVisible(true);
 		this.tacticalScreen.setVisible(false);
 		this.levelSelectScreen.setVisible(false);
+		this.strategyScreen.setVisible(false);
 		this.optionsScreen.setVisible(false);
 	}
 
@@ -403,6 +489,9 @@ export class ModeSelectScene extends Phaser.Scene {
 			this.backButton,
 			this.levelBackButton,
 			...this.levelButtons,
+			this.strategyPlayerColorButton,
+			this.strategyStartButton,
+			this.strategyBackButton,
 		]) {
 			control.text.setText(this.localization.t(
 				control.localizationKey,
@@ -412,7 +501,8 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.languageButton.text.setText(this.localization.t('language'));
 		this.closeOptionsButton.text.setText(this.localization.t('close'));
 		this.updateFieldTypeText();
-		this.updateTacticalColors();
+		this.updateDifficultyText();
+		this.updateTeamColorIndicators();
 		this.updateOptionsText();
 	}
 
@@ -432,6 +522,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			this.defaultScreen,
 			this.tacticalScreen,
 			this.levelSelectScreen,
+			this.strategyScreen,
 			this.optionsScreen,
 		]) {
 			screen.setPosition(layout.contentX, layout.contentY);

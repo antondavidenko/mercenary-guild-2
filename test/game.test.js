@@ -25,6 +25,13 @@ import {
 	calculateModeSelectLayout,
 	calculateSceneLayout,
 } from '../src/game/config/sceneLayout.js';
+import {
+	DEFAULT_DIFFICULTY,
+	DIFFICULTY_SETTING_KEY,
+	loadDifficulty,
+	nextDifficulty,
+	saveDifficulty,
+} from '../src/game/settings/difficulty.js';
 import { DARK_TILE_TINT } from '../src/game/config/sceneConfig.js';
 import {
 	DEFAULT_TEAM_COLORS,
@@ -167,6 +174,26 @@ test('cycles and persists field types', () => {
 	assert.equal(values.get(FIELD_TYPE_SETTING_KEY), 'stones');
 	assert.equal(loadFieldType(storage), 'stones');
 	assert.throws(() => saveFieldType('water', storage), RangeError);
+});
+
+test('cycles and persists strategy difficulty', () => {
+	const values = new Map();
+	const storage = {
+		getItem: (key) => values.get(key) ?? null,
+		setItem: (key, value) => values.set(key, value),
+	};
+
+	assert.equal(nextDifficulty('easy'), 'normal');
+	assert.equal(nextDifficulty('normal'), 'hard');
+	assert.equal(nextDifficulty('hard'), 'impossible');
+	assert.equal(nextDifficulty('impossible'), 'easy');
+	assert.equal(loadDifficulty(storage), DEFAULT_DIFFICULTY);
+
+	saveDifficulty('hard', storage);
+
+	assert.equal(values.get(DIFFICULTY_SETTING_KEY), 'hard');
+	assert.equal(loadDifficulty(storage), 'hard');
+	assert.throws(() => saveDifficulty('extreme', storage), RangeError);
 });
 
 test('falls back from an invalid saved field type', () => {
