@@ -4,32 +4,32 @@ import {
 	AUDIO_SETTINGS_KEYS,
 	loadAudioSettings,
 	saveAudioSettings,
-} from '../src/game/audioSettings.js';
-import { GameBoardView } from '../src/game/GameBoardView.js';
+} from '../src/game/settings/audioSettings.js';
+import { GameBoardView } from '../src/game/view/GameBoardView.js';
 import {
 	DEFAULT_FIELD_TYPE,
 	FIELD_TYPE_SETTING_KEY,
 	loadFieldType,
 	nextFieldType,
 	saveFieldType,
-} from '../src/game/fieldTypes.js';
+} from '../src/game/settings/fieldTypes.js';
 import { registerDevCheats } from '../src/game/devCheats.js';
-import { GameFlowController } from '../src/game/GameFlowController.js';
-import { GameModel } from '../src/game/GameModel.js';
+import { GameFlowController } from '../src/game/model/GameFlowController.js';
+import { GameModel } from '../src/game/model/GameModel.js';
 import {
 	LANGUAGE_SETTING_KEY,
 	Localization,
-} from '../src/game/localization.js';
-import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
-import { calculateSceneLayout } from '../src/game/sceneLayout.js';
-import { DARK_TILE_TINT } from '../src/game/sceneConfig.js';
+} from '../src/game/settings/localization.js';
+import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/model/movement.js';
+import { calculateSceneLayout } from '../src/game/config/sceneLayout.js';
+import { DARK_TILE_TINT } from '../src/game/config/sceneConfig.js';
 import {
 	DEFAULT_TEAM_COLORS,
 	TEAM_COLOR_SETTING_KEYS,
 	loadTeamColors,
 	nextTeamColor,
 	saveTeamColors,
-} from '../src/game/teamColors.js';
+} from '../src/game/settings/teamColors.js';
 
 test('lays out the portrait game without changing its composition', () => {
 	const layout = calculateSceneLayout(550, 970);

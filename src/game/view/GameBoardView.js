@@ -6,8 +6,8 @@ import {
 	UNIT_OFFSET_Y,
 	UNIT_SCALE,
 	UNIT_SHADOW_OFFSET_Y,
-} from './sceneConfig.js';
-import { BASE_HEIGHT } from './sceneLayout.js';
+} from '../config/sceneConfig.js';
+import { BASE_HEIGHT } from '../config/sceneLayout.js';
 
 const TERRAIN_VARIANT_COUNT = 9;
 

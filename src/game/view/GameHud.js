@@ -1,12 +1,12 @@
-import { UNIT_TYPES } from './data.js';
-import { BOARD_OFFSET_Y, DEPTH } from './sceneConfig.js';
+import { UNIT_TYPES } from '../model/data.js';
+import { BOARD_OFFSET_Y, DEPTH } from '../config/sceneConfig.js';
 import {
 	BASE_HEIGHT,
 	BASE_WIDTH,
 	LANDSCAPE_HEIGHT,
 	LANDSCAPE_HUD_Y,
-} from './sceneLayout.js';
-import { TEAM_COLOR_VALUES } from './teamColors.js';
+} from '../config/sceneLayout.js';
+import { TEAM_COLOR_VALUES } from '../settings/teamColors.js';
 
 export class GameHud {
 	constructor(scene, model, {

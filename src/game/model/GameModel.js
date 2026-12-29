@@ -1,5 +1,5 @@
 import { LEVELS, UNIT_TYPES } from './data.js';
-import { DEFAULT_TEAM_COLORS } from './teamColors.js';
+import { DEFAULT_TEAM_COLORS } from '../settings/teamColors.js';
 
 export class GameModel {
 	constructor(levelId = 0, random = Math.random, teamColors = DEFAULT_TEAM_COLORS) {

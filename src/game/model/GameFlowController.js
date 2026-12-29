@@ -1,5 +1,5 @@
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './movement.js';
-import { LOSE_MESSAGE, WIN_MESSAGE } from './sceneConfig.js';
+import { LOSE_MESSAGE, WIN_MESSAGE } from '../config/sceneConfig.js';
 
 export class GameFlowController {
 	constructor(model, board, hud, audio, localization) {

@@ -2,7 +2,7 @@ export function registerDevCheats(game, target = globalThis) {
 	Object.defineProperty(target, 'win', {
 		configurable: true,
 		get() {
-			const scene = game.scene.getScene('game');
+			const scene = game.scene.getScene('battle');
 			if (!scene) return 'Game scene is not ready yet.';
 
 			scene.showWin();
@@ -13,7 +13,7 @@ export function registerDevCheats(game, target = globalThis) {
 	Object.defineProperty(target, 'lose', {
 		configurable: true,
 		get() {
-			const scene = game.scene.getScene('game');
+			const scene = game.scene.getScene('battle');
 			if (!scene) return 'Game scene is not ready yet.';
 
 			scene.showLose();

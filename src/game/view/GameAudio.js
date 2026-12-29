@@ -1,4 +1,4 @@
-import { loadAudioSettings, saveAudioSettings } from './audioSettings.js';
+import { loadAudioSettings, saveAudioSettings } from '../settings/audioSettings.js';
 
 export class GameAudio {
 	constructor(scene) {

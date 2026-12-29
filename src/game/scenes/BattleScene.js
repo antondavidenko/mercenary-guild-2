@@ -1,21 +1,5 @@
 import Phaser from 'phaser';
-import { GameAudio } from './GameAudio.js';
-import { GameBoardView } from './GameBoardView.js';
-import { GameFlowController } from './GameFlowController.js';
-import { GameHud } from './GameHud.js';
-import { GameModel } from './GameModel.js';
-import {
-	loadFieldType,
-	nextFieldType,
-	saveFieldType,
-} from './fieldTypes.js';
-import { Localization, LOCALES } from './localization.js';
-import { BACKGROUND_COLOR } from './sceneConfig.js';
-import {
-	loadTeamColors,
-	nextTeamColor,
-	saveTeamColors,
-} from './teamColors.js';
+import { BACKGROUND_COLOR } from '../config/sceneConfig.js';
 import {
 	BASE_HEIGHT,
 	BASE_WIDTH,
@@ -23,11 +7,27 @@ import {
 	LANDSCAPE_HEADROOM,
 	LANDSCAPE_WIDTH,
 	calculateSceneLayout,
-} from './sceneLayout.js';
+} from '../config/sceneLayout.js';
+import { GameFlowController } from '../model/GameFlowController.js';
+import { GameModel } from '../model/GameModel.js';
+import {
+	loadFieldType,
+	nextFieldType,
+	saveFieldType,
+} from '../settings/fieldTypes.js';
+import { Localization, LOCALES } from '../settings/localization.js';
+import {
+	loadTeamColors,
+	nextTeamColor,
+	saveTeamColors,
+} from '../settings/teamColors.js';
+import { GameAudio } from '../view/GameAudio.js';
+import { GameBoardView } from '../view/GameBoardView.js';
+import { GameHud } from '../view/GameHud.js';
 
-export class GameScene extends Phaser.Scene {
+export class BattleScene extends Phaser.Scene {
 	constructor() {
-		super('game');
+		super('battle');
 		this.currentLevel = 0;
 		this.audioController = new GameAudio(this);
 		this.localization = new Localization();

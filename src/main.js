@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
-import { GameScene } from './game/GameScene.js';
 import { registerDevCheats } from './game/devCheats.js';
+import { BattleScene } from './game/scenes/BattleScene.js';
+import { ModeSelectScene } from './game/scenes/ModeSelectScene.js';
+import { PrepareBattleScene } from './game/scenes/PrepareBattleScene.js';
+import { StrategyScene } from './game/scenes/StrategyScene.js';
 
 const game = new Phaser.Game({
 	type: Phaser.AUTO,
@@ -16,7 +19,12 @@ const game = new Phaser.Game({
 	scale: {
 		mode: Phaser.Scale.RESIZE,
 	},
-	scene: GameScene,
+	scene: [
+		BattleScene,
+		ModeSelectScene,
+		StrategyScene,
+		PrepareBattleScene,
+	],
 });
 
 if (import.meta.env.DEV) {
