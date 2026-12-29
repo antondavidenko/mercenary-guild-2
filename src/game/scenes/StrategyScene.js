@@ -61,6 +61,7 @@ export class StrategyScene extends Phaser.Scene {
 		).setOrigin(0);
 		this.fieldRoot = this.add.container(0, 0);
 		this.topHud = this.add.container(0, 0).setDepth(DEPTH.hud);
+		this.middleHud = this.add.container(0, 0).setDepth(DEPTH.panel);
 		this.bottomHud = this.add.container(0, 0).setDepth(DEPTH.hud);
 		this.drawField();
 		this.drawHud();
@@ -128,6 +129,13 @@ export class StrategyScene extends Phaser.Scene {
 			6,
 			DEPTH.panel,
 		).setScale(0.45);
+		this.sprite(
+			this.middleHud,
+			'ui/panel.png',
+			0,
+			0,
+			DEPTH.panel,
+		);
 		const bottomPanel = this.sprite(
 			this.bottomHud,
 			'ui/panel.png',
@@ -185,18 +193,24 @@ export class StrategyScene extends Phaser.Scene {
 		if (layout.landscape) {
 			const bottomY = blockY
 				+ (LANDSCAPE_HEIGHT - this.bottomPanel.height / 2) * layout.scale;
+			const hudX = layout.hudX + 272 * layout.scale;
 			this.topHud
 				.setPosition(
-					layout.hudX + 272 * layout.scale,
+					hudX,
 					blockY + this.bottomPanel.height / 2 * layout.scale,
 				)
 				.setScale(layout.scale);
+			this.middleHud
+				.setPosition(hudX, blockY + LANDSCAPE_HEIGHT / 2 * layout.scale)
+				.setScale(layout.scale)
+				.setVisible(true);
 			this.bottomHud
-				.setPosition(layout.hudX + 272 * layout.scale, bottomY)
+				.setPosition(hudX, bottomY)
 				.setScale(layout.scale);
 		} else {
 			const bottomY = layout.y
 				+ (BASE_HEIGHT - this.bottomPanel.height / 2) * layout.scale;
+			this.middleHud.setVisible(false);
 			this.topHud
 				.setPosition(
 					layout.x + 272 * layout.scale,
