@@ -9,6 +9,40 @@ import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameFlowController } from '../src/game/GameFlowController.js';
 import { GameModel } from '../src/game/GameModel.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
+import { calculateSceneLayout } from '../src/game/sceneLayout.js';
+
+test('lays out the portrait game without changing its composition', () => {
+	const layout = calculateSceneLayout(550, 810);
+
+	assert.equal(layout.landscape, false);
+	assert.equal(layout.scale, 1);
+	assert.equal(layout.x, 0);
+	assert.equal(layout.y, 0);
+});
+
+test('reserves room above top-row units in landscape', () => {
+	const layout = calculateSceneLayout(810, 550);
+	const scale = 810 / 1094;
+	const blockY = (550 - 588 * scale) / 2;
+
+	assert.equal(layout.landscape, true);
+	assert.equal(layout.scale, layout.hudScale);
+	assert.equal(layout.boardX, 0);
+	assert.ok(Math.abs(layout.boardY - (blockY + 44 * scale)) < 0.0001);
+	assert.ok(Math.abs(layout.hudX - 544 * scale) < 0.0001);
+	assert.ok(Math.abs(layout.hudX + 550 * scale - 810) < 0.0001);
+});
+
+test('scales and centers the landscape game as one fixed block', () => {
+	const layout = calculateSceneLayout(1600, 500);
+	const scale = 500 / 588;
+	const blockX = (1600 - 1094 * scale) / 2;
+
+	assert.ok(Math.abs(layout.scale - scale) < 0.0001);
+	assert.ok(Math.abs(layout.boardX - blockX) < 0.0001);
+	assert.ok(Math.abs(layout.boardY - 44 * scale) < 0.0001);
+	assert.ok(Math.abs(layout.hudX - (blockX + 544 * scale)) < 0.0001);
+});
 
 test('loads the first level and keeps unit coordinates in the field', () => {
 	const model = new GameModel();

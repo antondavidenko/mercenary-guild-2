@@ -10,6 +10,7 @@ export class GameAudio {
 	}
 
 	create() {
+		this.controls = this.scene.add.container(0, 0).setDepth(DEPTH.controls);
 		this.drawButton('MUSIC', 26, () => {
 			this.musicEnabled = !this.musicEnabled;
 			saveAudioSettings(this);
@@ -38,6 +39,7 @@ export class GameAudio {
 			fontSize: '13px',
 			fontStyle: 'bold',
 		}).setOrigin(0.5).setDepth(DEPTH.controls + 1);
+		this.controls.add([background, label]);
 
 		const updateButton = () => {
 			label.setText(`${labelText}: ${isEnabled() ? 'ON' : 'OFF'}`);
@@ -53,6 +55,13 @@ export class GameAudio {
 		background.on('pointerover', () => background.setStrokeStyle(2, 0xf5e6ad));
 		background.on('pointerout', () => background.setStrokeStyle(2, 0x5a3c20));
 		updateButton();
+	}
+
+	layout(layout) {
+		const x = layout.landscape ? layout.hudX : layout.x;
+		const y = layout.landscape ? layout.hudY : layout.y;
+		const scale = layout.landscape ? layout.hudScale : layout.scale;
+		this.controls.setPosition(x, y).setScale(scale);
 	}
 
 	playSfx(key, volume, options = {}) {

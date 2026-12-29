@@ -18,9 +18,18 @@ export class GameBoardView {
 	}
 
 	create(onTileClick) {
+		this.root = this.scene.add.container(0, 0).setDepth(DEPTH.ground);
 		this.drawBoard(onTileClick);
 		this.drawSelections();
 		this.drawUnits();
+	}
+
+	layout(layout) {
+		const x = layout.landscape ? layout.boardX : layout.x;
+		const y = layout.landscape
+			? layout.boardY - BOARD_OFFSET_Y * layout.scale
+			: layout.y;
+		this.root.setPosition(x, y).setScale(layout.scale);
 	}
 
 	drawBoard(onTileClick) {
@@ -147,7 +156,10 @@ export class GameBoardView {
 	}
 
 	sprite(asset, x, y, depth, sheetName = this.sheetFor(asset)) {
-		return this.scene.add.image(x, y, `${sheetName}-sheet`, asset).setDepth(depth);
+		const sprite = this.scene.add.image(x, y, `${sheetName}-sheet`, asset)
+			.setDepth(depth);
+		this.root.add(sprite);
+		return sprite;
 	}
 
 	sheetFor(asset) {

@@ -4,6 +4,14 @@ import { GameBoardView } from './GameBoardView.js';
 import { GameFlowController } from './GameFlowController.js';
 import { GameHud } from './GameHud.js';
 import { GameModel } from './GameModel.js';
+import {
+	BASE_HEIGHT,
+	BASE_WIDTH,
+	LANDSCAPE_HEIGHT,
+	LANDSCAPE_HEADROOM,
+	LANDSCAPE_WIDTH,
+	calculateSceneLayout,
+} from './sceneLayout.js';
 
 export class GameScene extends Phaser.Scene {
 	constructor() {
@@ -49,6 +57,8 @@ export class GameScene extends Phaser.Scene {
 
 	create() {
 		this.children.removeAll(true);
+		this.layoutBackdrop = this.add.rectangle(0, 0, BASE_WIDTH, BASE_HEIGHT, 0xb8a878)
+			.setOrigin(0);
 		this.registerAtlasFrames();
 		this.model = new GameModel(this.currentLevel);
 		this.board = new GameBoardView(this, this.model);
@@ -67,7 +77,26 @@ export class GameScene extends Phaser.Scene {
 		this.board.create((x, y) => this.flow.handleTileClick(x, y));
 		this.hud.create();
 		this.audioController.create();
+		this.layoutScene();
+		this.scale.on('resize', this.layoutScene, this);
+		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+			this.scale.off('resize', this.layoutScene, this);
+		});
 		this.hideLoader();
+	}
+
+	layoutScene() {
+		const layout = calculateSceneLayout(this.scale.width, this.scale.height);
+		const width = layout.landscape ? LANDSCAPE_WIDTH : BASE_WIDTH;
+		const height = layout.landscape ? LANDSCAPE_HEIGHT : BASE_HEIGHT;
+		const x = layout.landscape ? layout.boardX : layout.x;
+		const y = layout.landscape
+			? layout.boardY - LANDSCAPE_HEADROOM * layout.scale
+			: layout.y;
+		this.layoutBackdrop.setPosition(x, y).setSize(width, height).setScale(layout.scale);
+		this.board.layout(layout);
+		this.hud.layout(layout);
+		this.audioController.layout(layout);
 	}
 
 	showWin() {

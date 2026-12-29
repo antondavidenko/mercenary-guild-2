@@ -11,15 +11,18 @@ export class GameHud {
 	}
 
 	create() {
+		this.top = this.scene.add.container(0, 0).setDepth(DEPTH.panel);
+		this.bottom = this.scene.add.container(0, 0).setDepth(DEPTH.panel);
+		this.foreground = this.scene.add.container(0, 0).setDepth(DEPTH.hud);
 		this.drawMonitors();
 		this.drawControls();
 		this.drawWindows();
 	}
 
 	drawMonitors() {
-		this.sprite('ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
-		this.sprite('ui/logo.png', 272, 44, DEPTH.panel).setScale(0.6);
-		this.sprite('ui/panel.png', 272, 645, DEPTH.panel);
+		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
+		this.sprite(this.top, 'ui/logo.png', 272, 44, DEPTH.panel).setScale(0.6);
+		this.sprite(this.bottom, 'ui/panel.png', 272, 645, DEPTH.panel);
 		this.monitors = [
 			this.drawMonitor(50, 600 + BOARD_OFFSET_Y),
 			this.drawMonitor(350, 600 + BOARD_OFFSET_Y),
@@ -30,6 +33,7 @@ export class GameHud {
 	drawMonitor(x, y) {
 		const monitor = {
 			icons: UNIT_TYPES.map((type) => this.sprite(
+				this.foreground,
 				`units/icons/ico${type.unitId}.png`,
 				x,
 				y,
@@ -43,14 +47,21 @@ export class GameHud {
 				lineSpacing: 2,
 			}).setOrigin(0, 0).setDepth(DEPTH.hud),
 		};
+		this.foreground.add(monitor.text);
 		monitor.text.setVisible(false);
 		return monitor;
 	}
 
 	drawControls() {
 		const overlayButtonDepth = DEPTH.windowContent + 1;
-		const restartButton = this.createButton('RESTART', 136, 778, this.onRestart);
-		const levelsButton = this.createButton('LEVELS', 408, 778, () => {
+		const restartButton = this.createButton(
+			this.foreground,
+			'RESTART',
+			136,
+			778,
+			this.onRestart,
+		);
+		const levelsButton = this.createButton(this.foreground, 'LEVELS', 408, 778, () => {
 			const showMissionWindow = !this.missionWindow.visible;
 			this.infoWindow.setVisible(false);
 			this.missionWindow.setVisible(showMissionWindow);
@@ -62,8 +73,8 @@ export class GameHud {
 		}
 	}
 
-	createButton(label, x, y, callback) {
-		const button = this.sprite('ui/button.png', x, y, DEPTH.controls)
+	createButton(group, label, x, y, callback) {
+		const button = this.sprite(group, 'ui/button.png', x, y, DEPTH.controls)
 			.setInteractive({ useHandCursor: true });
 		const text = this.scene.add.text(x, y, label, {
 			color: '#000000',
@@ -71,6 +82,7 @@ export class GameHud {
 			fontSize: '18px',
 			fontStyle: 'bold',
 		}).setOrigin(0.5).setDepth(DEPTH.controls + 1);
+		group.add(text);
 
 		button.on('pointerdown', () => {
 			this.playSfx('button', 0.35);
@@ -99,9 +111,11 @@ export class GameHud {
 	}
 
 	drawMissionWindow() {
-		const items = [this.sprite('ui/window.png', 272, 300, DEPTH.window)];
+		const group = this.scene.add.container(0, 0);
+		this.sprite(group, 'ui/window.png', 272, 300, DEPTH.window);
 		for (let index = 0; index < 5; index += 1) {
 			const button = this.createButton(
+				group,
 				`LEVEL ${index + 1}`,
 				290,
 				170 + index * 65,
@@ -109,15 +123,17 @@ export class GameHud {
 			);
 			button.button.setDepth(DEPTH.windowContent);
 			button.text.setDepth(DEPTH.windowContent + 1);
-			items.push(button.button, button.text);
 		}
-		return this.scene.add.container(0, 0, items).setDepth(DEPTH.window);
+		return group.setDepth(DEPTH.window);
 	}
 
 	drawInfoWindow() {
-		const background = this.sprite('ui/window_small.png', 272, 400, DEPTH.window);
-		const header = this.sprite('ui/header.png', 272, 105, DEPTH.windowContent).setScale(0.8);
-		const logo = this.sprite('ui/logo.png', 272, 235, DEPTH.windowContent).setScale(0.8);
+		const group = this.scene.add.container(0, 0);
+		const background = this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window);
+		const header = this.sprite(group, 'ui/header.png', 272, 105, DEPTH.windowContent)
+			.setScale(0.8);
+		const logo = this.sprite(group, 'ui/logo.png', 272, 235, DEPTH.windowContent)
+			.setScale(0.8);
 		const text = this.scene.add.text(270, 330, '', {
 			align: 'center',
 			color: '#000000',
@@ -127,10 +143,42 @@ export class GameHud {
 			lineSpacing: 4,
 			wordWrap: { width: 320 },
 		}).setOrigin(0.5, 0).setDepth(DEPTH.windowContent);
-		const container = this.scene.add.container(0, 0, [background, header, logo, text])
-			.setDepth(DEPTH.window);
+		group.add(text).setDepth(DEPTH.window);
+		const container = group;
 		container.message = text;
 		return container;
+	}
+
+	layout(layout) {
+		const { width, height } = this.scene.scale;
+		if (layout.landscape) {
+			this.top.setPosition(layout.hudX, layout.hudY).setScale(layout.hudScale);
+			this.bottom
+				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
+				.setScale(layout.hudScale);
+			this.foreground
+				.setPosition(layout.hudX, layout.hudY - 300 * layout.hudScale)
+				.setScale(layout.hudScale);
+			this.layoutWindow(this.missionWindow, width, height, 300);
+			this.layoutWindow(this.infoWindow, width, height, 400);
+		} else {
+			this.top.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.bottom.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.foreground.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.missionWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.infoWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
+		}
+
+		this.windowBackdrop
+			.setPosition(width / 2, height / 2)
+			.setSize(width, height);
+	}
+
+	layoutWindow(window, width, height, anchorY) {
+		const scale = Math.min(1, width / 550, height / 810);
+		window
+			.setPosition(width / 2 - 272 * scale, height / 2 - anchorY * scale)
+			.setScale(scale);
 	}
 
 	update(hoveredUnit = null) {
@@ -164,8 +212,11 @@ export class GameHud {
 		return this.missionWindow.visible || this.infoWindow.visible;
 	}
 
-	sprite(asset, x, y, depth, sheetName = this.sheetFor(asset)) {
-		return this.scene.add.image(x, y, `${sheetName}-sheet`, asset).setDepth(depth);
+	sprite(group, asset, x, y, depth, sheetName = this.sheetFor(asset)) {
+		const sprite = this.scene.add.image(x, y, `${sheetName}-sheet`, asset)
+			.setDepth(depth);
+		group.add(sprite);
+		return sprite;
 	}
 
 	sheetFor(asset) {

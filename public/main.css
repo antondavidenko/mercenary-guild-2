@@ -1,6 +1,6 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 body { background: url(./images/page/html_bg.jpg); }
-canvas { background-color: #b8a878; display: block; }
+canvas { display: block; }
 img{ border: 0px }
 
 #loaderHolder {position: absolute; left: 0px; top: 0px; width:100%; height:100%; background-color: #000000; z-index:300026; display: none;}
