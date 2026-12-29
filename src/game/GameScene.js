@@ -4,6 +4,11 @@ import { GameBoardView } from './GameBoardView.js';
 import { GameFlowController } from './GameFlowController.js';
 import { GameHud } from './GameHud.js';
 import { GameModel } from './GameModel.js';
+import {
+	loadFieldType,
+	nextFieldType,
+	saveFieldType,
+} from './fieldTypes.js';
 import { Localization, LOCALES } from './localization.js';
 import { BACKGROUND_COLOR } from './sceneConfig.js';
 import {
@@ -80,7 +85,8 @@ export class GameScene extends Phaser.Scene {
 			this.teamColors ?? loadTeamColors(),
 		);
 		this.teamColors = { ...this.model.teamColors };
-		this.board = new GameBoardView(this, this.model);
+		this.fieldType = this.fieldType ?? loadFieldType();
+		this.board = new GameBoardView(this, this.model, this.fieldType);
 		this.hud = new GameHud(this, this.model, {
 			onRestart: () => this.restartLevel(),
 			onLevelChange: (levelId) => this.scene.restart({ levelId }),
@@ -98,6 +104,8 @@ export class GameScene extends Phaser.Scene {
 			getEnemyColor: () => this.teamColors.enemy,
 			onCyclePlayerColor: () => this.cycleTeamColor('player'),
 			onCycleEnemyColor: () => this.cycleTeamColor('enemy'),
+			getFieldType: () => this.fieldType,
+			onCycleFieldType: () => this.cycleFieldType(),
 		});
 		this.flow = new GameFlowController(
 			this.model,
@@ -164,6 +172,12 @@ export class GameScene extends Phaser.Scene {
 		saveTeamColors(this.teamColors);
 		this.model.setTeamColors(this.teamColors);
 		this.board.updateUnitAssets();
+	}
+
+	cycleFieldType() {
+		this.fieldType = nextFieldType(this.fieldType);
+		saveFieldType(this.fieldType);
+		this.board.updateFieldAssets(this.fieldType);
 	}
 
 	updatePageLocalization() {

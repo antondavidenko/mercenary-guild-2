@@ -1,6 +1,7 @@
 import {
 	BACKGROUND_COLOR,
 	BOARD_OFFSET_Y,
+	DARK_TILE_TINT,
 	DEPTH,
 	UNIT_OFFSET_Y,
 	UNIT_SCALE,
@@ -8,10 +9,14 @@ import {
 } from './sceneConfig.js';
 import { BASE_HEIGHT } from './sceneLayout.js';
 
+const TERRAIN_VARIANT_COUNT = 9;
+
 export class GameBoardView {
-	constructor(scene, model) {
+	constructor(scene, model, fieldType = 'ground') {
 		this.scene = scene;
 		this.model = model;
+		this.fieldType = fieldType;
+		this.terrainSprites = [];
 		this.unitSprites = new Map();
 		this.unitShadows = new Map();
 		this.unitIdleTweens = new Map();
@@ -44,28 +49,29 @@ export class GameBoardView {
 		this.drawBackgroundRow();
 		this.drawBackgroundGradient();
 
-		let count = 0;
 		for (let y = 0; y < this.model.fieldHeight; y += 1) {
 			for (let x = 0; x < this.model.fieldWidth; x += 1) {
-				const asset = count % 2 ? 'field/ground_w.png' : 'field/ground_b.png';
-				const tile = this.sprite(
-					asset,
+				const color = (x + y) % 2 ? 'w' : 'b';
+				const tile = this.terrainSprite(
+					color,
+					x,
+					y,
 					this.model.tileSize / 2 + x * this.model.tileSize,
 					this.cellPositionY(y),
 					DEPTH.ground,
 				);
 				tile.setInteractive().on('pointerdown', () => onTileClick(x, y));
-				count += 1;
 			}
-			count += 1;
 		}
 	}
 
 	drawBackgroundRow() {
 		for (let x = 0; x < this.model.fieldWidth; x += 1) {
-			const asset = x % 2 ? 'field/ground_b.png' : 'field/ground_w.png';
-			this.sprite(
-				asset,
+			const color = x % 2 ? 'b' : 'w';
+			this.terrainSprite(
+				color,
+				x,
+				-1,
 				this.cellPosition(x),
 				BOARD_OFFSET_Y - this.model.tileSize * 0.3,
 				DEPTH.ground,
@@ -94,6 +100,40 @@ export class GameBoardView {
 			rowHeight,
 		);
 		this.root.add(gradient);
+	}
+
+	terrainSprite(color, x, y, positionX, positionY, depth) {
+		const tile = this.sprite(
+			this.terrainAsset(x, y, this.fieldType),
+			positionX,
+			positionY,
+			depth,
+		);
+		if (color === 'b') tile.setTint(DARK_TILE_TINT);
+		this.terrainSprites.push({ sprite: tile, x, y });
+		return tile;
+	}
+
+	terrainAsset(x, y, type = this.fieldType) {
+		const hash = this.coordinateHash(x, y);
+		const variant = hash % TERRAIN_VARIANT_COUNT + 1;
+		return `field/${type}/${type}${variant}.png`;
+	}
+
+	updateFieldAssets(fieldType) {
+		this.fieldType = fieldType;
+		for (const { sprite, x, y } of this.terrainSprites) {
+			sprite.setTexture('field-sheet', this.terrainAsset(x, y));
+		}
+	}
+
+	coordinateHash(x, y) {
+		let hash = Math.imul(x + 1, 0x1f123bb5) ^ Math.imul(y + 2, 0x5f356495);
+		hash ^= hash >>> 15;
+		hash = Math.imul(hash, 0x2c1b3c6d);
+		hash ^= hash >>> 12;
+		hash = Math.imul(hash, 0x297a2d39);
+		return (hash ^ hash >>> 15) >>> 0;
 	}
 
 	drawSelections() {

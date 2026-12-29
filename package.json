@@ -6,7 +6,8 @@
   "scripts": {
     "sheets": "node scripts/build-spritesheets.js",
     "sounds": "node scripts/build-sounds.js",
-    "assets": "npm run units && npm run icons && npm run header",
+    "assets": "npm run field && npm run units && npm run icons && npm run header",
+    "field": "node scripts/build-field-assets.js",
     "units": "node scripts/build-unit-assets.js",
     "icons": "node scripts/build-icons-assets.js",
     "header": "node scripts/build-header-assets.js",

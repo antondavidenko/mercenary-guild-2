@@ -1,28 +1,203 @@
 {
 	"field": {
-		"field/ground_b.png": {
+		"field/grass/grass1.png": {
 			"sx": 1,
 			"sy": 1,
 			"tileW": 68,
 			"tileH": 68,
 			"cols": 1
 		},
-		"field/ground_w.png": {
+		"field/grass/grass2.png": {
 			"sx": 73,
 			"sy": 1,
 			"tileW": 68,
 			"tileH": 68,
 			"cols": 1
 		},
-		"field/selection_red.png": {
+		"field/grass/grass3.png": {
 			"sx": 1,
 			"sy": 73,
 			"tileW": 68,
 			"tileH": 68,
 			"cols": 1
 		},
-		"field/selection_white.png": {
+		"field/grass/grass4.png": {
 			"sx": 73,
+			"sy": 73,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/grass/grass5.png": {
+			"sx": 145,
+			"sy": 1,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/grass/grass6.png": {
+			"sx": 145,
+			"sy": 73,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/grass/grass7.png": {
+			"sx": 1,
+			"sy": 145,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/grass/grass8.png": {
+			"sx": 73,
+			"sy": 145,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/grass/grass9.png": {
+			"sx": 145,
+			"sy": 145,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground1.png": {
+			"sx": 217,
+			"sy": 1,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground2.png": {
+			"sx": 217,
+			"sy": 73,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground3.png": {
+			"sx": 217,
+			"sy": 145,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground4.png": {
+			"sx": 1,
+			"sy": 217,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground5.png": {
+			"sx": 73,
+			"sy": 217,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground6.png": {
+			"sx": 145,
+			"sy": 217,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground7.png": {
+			"sx": 217,
+			"sy": 217,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground8.png": {
+			"sx": 289,
+			"sy": 1,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/ground/ground9.png": {
+			"sx": 289,
+			"sy": 73,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/selection_red.png": {
+			"sx": 361,
+			"sy": 145,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/selection_white.png": {
+			"sx": 361,
+			"sy": 217,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones1.png": {
+			"sx": 289,
+			"sy": 145,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones2.png": {
+			"sx": 289,
+			"sy": 217,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones3.png": {
+			"sx": 1,
+			"sy": 289,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones4.png": {
+			"sx": 73,
+			"sy": 289,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones5.png": {
+			"sx": 145,
+			"sy": 289,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones6.png": {
+			"sx": 217,
+			"sy": 289,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones7.png": {
+			"sx": 289,
+			"sy": 289,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones8.png": {
+			"sx": 361,
+			"sy": 1,
+			"tileW": 68,
+			"tileH": 68,
+			"cols": 1
+		},
+		"field/stones/stones9.png": {
+			"sx": 361,
 			"sy": 73,
 			"tileW": 68,
 			"tileH": 68,

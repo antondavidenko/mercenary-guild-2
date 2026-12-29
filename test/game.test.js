@@ -6,6 +6,13 @@ import {
 	saveAudioSettings,
 } from '../src/game/audioSettings.js';
 import { GameBoardView } from '../src/game/GameBoardView.js';
+import {
+	DEFAULT_FIELD_TYPE,
+	FIELD_TYPE_SETTING_KEY,
+	loadFieldType,
+	nextFieldType,
+	saveFieldType,
+} from '../src/game/fieldTypes.js';
 import { registerDevCheats } from '../src/game/devCheats.js';
 import { GameFlowController } from '../src/game/GameFlowController.js';
 import { GameModel } from '../src/game/GameModel.js';
@@ -15,6 +22,7 @@ import {
 } from '../src/game/localization.js';
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from '../src/game/movement.js';
 import { calculateSceneLayout } from '../src/game/sceneLayout.js';
+import { DARK_TILE_TINT } from '../src/game/sceneConfig.js';
 import {
 	DEFAULT_TEAM_COLORS,
 	TEAM_COLOR_SETTING_KEYS,
@@ -111,6 +119,32 @@ test('repairs saved team colors when they are the same', () => {
 		player: 'green',
 		enemy: 'red',
 	});
+});
+
+test('cycles and persists field types', () => {
+	const values = new Map();
+	const storage = {
+		getItem: (key) => values.get(key) ?? null,
+		setItem: (key, value) => values.set(key, value),
+	};
+
+	assert.equal(nextFieldType('ground'), 'grass');
+	assert.equal(nextFieldType('grass'), 'stones');
+	assert.equal(nextFieldType('stones'), 'ground');
+	assert.equal(loadFieldType(storage), DEFAULT_FIELD_TYPE);
+
+	saveFieldType('stones', storage);
+
+	assert.equal(values.get(FIELD_TYPE_SETTING_KEY), 'stones');
+	assert.equal(loadFieldType(storage), 'stones');
+	assert.throws(() => saveFieldType('water', storage), RangeError);
+});
+
+test('falls back from an invalid saved field type', () => {
+	const storage = {
+		getItem: () => 'water',
+	};
+	assert.equal(loadFieldType(storage), DEFAULT_FIELD_TYPE);
 });
 
 test('calculates movement areas for each movement type', () => {
@@ -216,6 +250,15 @@ test('draws a non-interactive compressed row above the board', () => {
 				this.interactive = true;
 				return this;
 			},
+			setTint(tint) {
+				this.tint = tint;
+				return this;
+			},
+			setTexture(texture, frame) {
+				this.texture = texture;
+				this.asset = frame;
+				return this;
+			},
 			on() {
 				return this;
 			},
@@ -232,6 +275,14 @@ test('draws a non-interactive compressed row above the board', () => {
 	assert.ok(decorativeTiles.every((tile) => tile.height === 40.8));
 	assert.ok(decorativeTiles.every((tile) => tile.y === 79.6));
 	assert.ok(tiles.slice(8).every((tile) => tile.interactive));
+	const groundAssets = new Set(tiles.map((tile) => tile.asset));
+	assert.equal(groundAssets.size, 9);
+	assert.ok([...groundAssets].every((asset) =>
+		/^field\/ground\/ground[1-9]\.png$/.test(asset)));
+	assert.ok(tiles.some((tile) => tile.tint === DARK_TILE_TINT));
+	board.updateFieldAssets('stones');
+	assert.ok(tiles.every((tile) =>
+		/^field\/stones\/stones[1-9]\.png$/.test(tile.asset)));
 	assert.equal(gradient.depth, 2);
 	assert.equal(gradient.colors[4], 1);
 	assert.equal(gradient.colors[7], 0);

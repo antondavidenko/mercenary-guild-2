@@ -2,7 +2,7 @@
   "list": [
     {
       "name": "field",
-      "entries": "images/field/ground_b.png, images/field/ground_w.png, images/field/selection_red.png, images/field/selection_white.png"
+      "entries": "images/field/grass/grass1.png, images/field/grass/grass2.png, images/field/grass/grass3.png, images/field/grass/grass4.png, images/field/grass/grass5.png, images/field/grass/grass6.png, images/field/grass/grass7.png, images/field/grass/grass8.png, images/field/grass/grass9.png, images/field/ground/ground1.png, images/field/ground/ground2.png, images/field/ground/ground3.png, images/field/ground/ground4.png, images/field/ground/ground5.png, images/field/ground/ground6.png, images/field/ground/ground7.png, images/field/ground/ground8.png, images/field/ground/ground9.png, images/field/stones/stones1.png, images/field/stones/stones2.png, images/field/stones/stones3.png, images/field/stones/stones4.png, images/field/stones/stones5.png, images/field/stones/stones6.png, images/field/stones/stones7.png, images/field/stones/stones8.png, images/field/stones/stones9.png, images/field/selection_red.png, images/field/selection_white.png"
     },
     {
       "name": "units",

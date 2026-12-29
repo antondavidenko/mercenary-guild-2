@@ -23,6 +23,8 @@ export class GameHud {
 		getEnemyColor,
 		onCyclePlayerColor,
 		onCycleEnemyColor,
+		getFieldType,
+		onCycleFieldType,
 	}) {
 		this.scene = scene;
 		this.model = model;
@@ -39,6 +41,8 @@ export class GameHud {
 		this.getEnemyColor = getEnemyColor;
 		this.onCyclePlayerColor = onCyclePlayerColor;
 		this.onCycleEnemyColor = onCycleEnemyColor;
+		this.getFieldType = getFieldType;
+		this.onCycleFieldType = onCycleFieldType;
 	}
 
 	create() {
@@ -212,7 +216,7 @@ export class GameHud {
 			group,
 			this.menuSettingLabel('music', this.isMusicEnabled()),
 			272,
-			250,
+			225,
 			() => {
 				this.onToggleMusic();
 				this.updateMenuButtons();
@@ -222,7 +226,7 @@ export class GameHud {
 			group,
 			this.menuSettingLabel('sfx', this.isSfxEnabled()),
 			272,
-			315,
+			280,
 			() => {
 				this.onToggleSfx();
 				this.updateMenuButtons();
@@ -232,7 +236,7 @@ export class GameHud {
 			group,
 			this.t('playerColor'),
 			272,
-			380,
+			335,
 			() => {
 				this.onCyclePlayerColor();
 				this.updateMenuButtons();
@@ -243,18 +247,28 @@ export class GameHud {
 			group,
 			this.t('enemyColor'),
 			272,
-			445,
+			390,
 			() => {
 				this.onCycleEnemyColor();
 				this.updateMenuButtons();
 			},
 			this.getEnemyColor,
 		);
+		this.fieldTypeButton = this.createButton(
+			group,
+			this.fieldTypeLabel(),
+			272,
+			445,
+			() => {
+				this.onCycleFieldType();
+				this.updateMenuButtons();
+			},
+		);
 		this.menuLanguageButton = this.createButton(
 			group,
 			this.t('language'),
 			272,
-			510,
+			500,
 			() => {
 				this.onToggleLocale();
 				this.updateLocalizedText();
@@ -264,7 +278,7 @@ export class GameHud {
 			group,
 			this.t('close'),
 			272,
-			575,
+			555,
 			() => this.closeMenu(),
 			'unused/button_small.png',
 		);
@@ -274,6 +288,7 @@ export class GameHud {
 			this.menuSfxButton,
 			this.playerColorButton,
 			this.enemyColorButton,
+			this.fieldTypeButton,
 			this.menuLanguageButton,
 			this.closeMenuButton,
 		]) {
@@ -449,6 +464,7 @@ export class GameHud {
 				TEAM_COLOR_VALUES[control.getColor()],
 			);
 		}
+		this.fieldTypeButton.text.setText(this.fieldTypeLabel());
 	}
 
 	updateLocalizedText() {
@@ -458,6 +474,7 @@ export class GameHud {
 		this.closeMenuButton.text.setText(this.t('close'));
 		this.playerColorButton.text.setText(this.t('playerColor'));
 		this.enemyColorButton.text.setText(this.t('enemyColor'));
+		this.fieldTypeButton.text.setText(this.fieldTypeLabel());
 		this.menuLanguageButton.text.setText(this.t('language'));
 		for (const [index, button] of this.levelButtons.entries()) {
 			button.text.setText(this.t('level', { number: index + 1 }));
@@ -468,6 +485,10 @@ export class GameHud {
 
 	menuSettingLabel(key, enabled) {
 		return `${this.t(key)}: ${this.t(enabled ? 'on' : 'off')}`;
+	}
+
+	fieldTypeLabel() {
+		return `${this.t('fieldType')}: ${this.t(`field.${this.getFieldType()}`)}`;
 	}
 
 	t(key, replacements) {
