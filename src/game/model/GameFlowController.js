@@ -1,5 +1,10 @@
 import { calculateCpuMove, calculateMovementArea, isMoveAllowed } from './movement.js';
-import { LOSE_MESSAGE, WIN_MESSAGE } from '../config/sceneConfig.js';
+import { LEVELS } from './data.js';
+import {
+	FINAL_WIN_MESSAGE,
+	LOSE_MESSAGE,
+	WIN_MESSAGE,
+} from '../config/sceneConfig.js';
 
 export class GameFlowController {
 	constructor(model, board, hud, audio, localization) {
@@ -105,16 +110,20 @@ export class GameFlowController {
 
 	showWin() {
 		this.audio.playSfx('victory', 0.42);
-		this.showInfo(this.localization?.t('winMessage') ?? WIN_MESSAGE);
+		const isFinalLevel = this.model.levelId === LEVELS.length - 1;
+		const message = isFinalLevel
+			? this.localization?.t('finalWinMessage') ?? FINAL_WIN_MESSAGE
+			: this.localization?.t('winMessage') ?? WIN_MESSAGE;
+		this.showInfo(message, 'win');
 	}
 
 	showLose() {
 		this.audio.playSfx('defeat', 0.4);
-		this.showInfo(this.localization?.t('loseMessage') ?? LOSE_MESSAGE);
+		this.showInfo(this.localization?.t('loseMessage') ?? LOSE_MESSAGE, 'lose');
 	}
 
-	showInfo(message) {
+	showInfo(message, outcome) {
 		this.locked = false;
-		this.hud.showInfo(message);
+		this.hud.showInfo(message, outcome);
 	}
 }

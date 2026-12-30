@@ -28,5 +28,6 @@ export const DARK_TILE_TINT = (
 	DARK_TILE_CHANNEL << 16 | DARK_TILE_CHANNEL << 8 | DARK_TILE_CHANNEL
 );
 
-export const WIN_MESSAGE = 'CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another';
-export const LOSE_MESSAGE = 'You lost!\n\nRESTART - try this level again\nLEVELS - chose another';
+export const WIN_MESSAGE = 'You win!';
+export const FINAL_WIN_MESSAGE = 'You win!';
+export const LOSE_MESSAGE = 'You lost!';

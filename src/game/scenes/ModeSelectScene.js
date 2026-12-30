@@ -16,7 +16,6 @@ import {
 	saveFieldType,
 } from '../settings/fieldTypes.js';
 import { globalLocalization, LOCALES } from '../settings/localization.js';
-import { subscribeToAudioSettings } from '../settings/audioSettings.js';
 import {
 	TEAM_COLOR_VALUES,
 	loadTeamColors,
@@ -24,6 +23,7 @@ import {
 	saveTeamColors,
 } from '../settings/teamColors.js';
 import { GameAudio } from '../view/GameAudio.js';
+import { GameOptionsMenu } from '../view/GameOptionsMenu.js';
 
 export class ModeSelectScene extends Phaser.Scene {
 	constructor() {
@@ -72,14 +72,12 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.drawTacticalScreen();
 		this.drawStrategyScreen();
 		this.drawOptionsScreen();
+		this.updateLocalizedText();
 		this.audioController.create();
 		this.layoutScene();
 		this.unsubscribeLocalization = this.localization.subscribe(() => {
 			this.updatePageLocalization();
 			this.updateLocalizedText();
-		});
-		this.unsubscribeAudioSettings = subscribeToAudioSettings(() => {
-			this.updateOptionsText();
 		});
 		if (this.initialScreen === 'levels') {
 			this.openLevelSelect();
@@ -88,7 +86,6 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.scale.on('resize', this.layoutScene, this);
 		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
 			this.unsubscribeLocalization();
-			this.unsubscribeAudioSettings();
 			this.scale.off('resize', this.layoutScene, this);
 		});
 		this.hideLoader();
@@ -255,54 +252,15 @@ export class ModeSelectScene extends Phaser.Scene {
 	}
 
 	drawOptionsScreen() {
-		this.optionsScreen = this.add.container(0, 0).setDepth(DEPTH.window);
-		this.root.add(this.optionsScreen);
-		this.sprite(
-			this.optionsScreen,
-			'ui/window_small.png',
-			272,
-			490,
-			DEPTH.window,
-		).setScale(1, 1.25);
-
-		this.musicButton = this.createButton(
-			this.optionsScreen,
-			'music',
-			272,
-			390,
-			() => {
-				this.audioController.toggleMusic();
-				this.updateOptionsText();
-			},
-		);
-		this.sfxButton = this.createButton(
-			this.optionsScreen,
-			'sfx',
-			272,
-			455,
-			() => {
-				this.audioController.toggleSfx();
-				this.updateOptionsText();
-			},
-		);
-		this.languageButton = this.createButton(
-			this.optionsScreen,
-			'language',
-			272,
-			520,
-			() => this.localization.toggleLocale(),
-		);
-		this.closeOptionsButton = this.createButton(
-			this.optionsScreen,
-			'close',
-			272,
-			585,
-			() => this.closeOptions(),
-			'unused/button_small.png',
-		);
-		this.closeOptionsButton.button.setScale(0.7);
+		this.optionsMenu = new GameOptionsMenu(this, {
+			audioController: this.audioController,
+			localization: this.localization,
+			onClose: () => this.closeOptions(),
+			parent: this.root,
+			sheetName: 'mode-select-ui',
+		}).create();
+		this.optionsScreen = this.optionsMenu.group;
 		this.closeOptions();
-		this.updateLocalizedText();
 	}
 
 	createButton(group, localizationKey, x, y, callback, asset = 'ui/button.png') {
@@ -473,15 +431,6 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.optionsScreen.setVisible(false);
 	}
 
-	updateOptionsText() {
-		this.musicButton.text.setText(
-			`${this.localization.t('music')}: ${this.localization.t(this.audioController.musicEnabled ? 'on' : 'off')}`,
-		);
-		this.sfxButton.text.setText(
-			`${this.localization.t('sfx')}: ${this.localization.t(this.audioController.sfxEnabled ? 'on' : 'off')}`,
-		);
-	}
-
 	updatePageLocalization() {
 		document.documentElement.lang = this.localization.locale;
 		document.title = this.localization.t('gameTitle');
@@ -508,12 +457,10 @@ export class ModeSelectScene extends Phaser.Scene {
 				control.replacements,
 			));
 		}
-		this.languageButton.text.setText(this.localization.t('language'));
-		this.closeOptionsButton.text.setText(this.localization.t('close'));
+		this.optionsMenu.updateLocalizedText();
 		this.updateFieldTypeText();
 		this.updateDifficultyText();
 		this.updateTeamColorIndicators();
-		this.updateOptionsText();
 	}
 
 	layoutScene() {

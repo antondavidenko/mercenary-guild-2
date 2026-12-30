@@ -642,27 +642,52 @@ test('flow controller shows victory without available CPU units', () => {
 	for (const unit of model.getUnitsByTeam(1)) model.captureUnit(unit);
 	const sounds = [];
 	let info = null;
+	let outcome = null;
 	const flow = new GameFlowController(
 		model,
 		{},
-		{ showInfo: (message) => { info = message; } },
+		{ showInfo: (message, shownOutcome) => {
+			info = message;
+			outcome = shownOutcome;
+		} },
 		{ playSfx: (key) => sounds.push(key) },
 	);
 
 	flow.makeCpuMove();
 
 	assert.equal(sounds.includes('victory'), true);
-	assert.match(info, /^CONGRATULATION!/);
+	assert.equal(info, 'You win!');
+	assert.equal(outcome, 'win');
 	assert.equal(flow.locked, false);
+});
+
+test('flow controller shows level selection guidance after final victory', () => {
+	const model = new GameModel(4);
+	for (const unit of model.getUnitsByTeam(1)) model.captureUnit(unit);
+	let info = null;
+	const flow = new GameFlowController(
+		model,
+		{},
+		{ showInfo: (message) => { info = message; } },
+		{ playSfx: () => {} },
+	);
+
+	flow.showWin();
+
+	assert.equal(info, 'You win!');
 });
 
 test('flow controller shows defeat with sound', () => {
 	const sounds = [];
 	let info = null;
+	let outcome = null;
 	const flow = new GameFlowController(
 		new GameModel(),
 		{},
-		{ showInfo: (message) => { info = message; } },
+		{ showInfo: (message, shownOutcome) => {
+			info = message;
+			outcome = shownOutcome;
+		} },
 		{ playSfx: (key) => sounds.push(key) },
 	);
 	flow.locked = true;
@@ -671,5 +696,6 @@ test('flow controller shows defeat with sound', () => {
 
 	assert.deepEqual(sounds, ['defeat']);
 	assert.match(info, /^You lost!/);
+	assert.equal(outcome, 'lose');
 	assert.equal(flow.locked, false);
 });

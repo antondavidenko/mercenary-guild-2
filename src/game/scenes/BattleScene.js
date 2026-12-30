@@ -93,6 +93,9 @@ export class BattleScene extends Phaser.Scene {
 			onOpenLevels: () => this.scene.start('mode-select', {
 				screen: 'levels',
 			}),
+			onNextLevel: () => this.scene.restart({
+				levelId: this.currentLevel + 1,
+			}),
 			onToggleMusic: () => this.audioController.toggleMusic(),
 			onToggleSfx: () => this.audioController.toggleSfx(),
 			isMusicEnabled: () => this.audioController.musicEnabled,

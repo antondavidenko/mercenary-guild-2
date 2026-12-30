@@ -40,6 +40,7 @@
 	"movement.diagonals": "diagonal lines",
 	"movement.lines": "horizontal and\nvertical lines",
 	"movement.cell6": "up to 6 cells",
-	"winMessage": "CONGRATULATION!\n\nYou win!\nRESTART - try this level again\nLEVELS - chose another",
-	"loseMessage": "You lost!\n\nRESTART - try this level again\nLEVELS - chose another"
+	"winMessage": "You win!",
+	"finalWinMessage": "You win!",
+	"loseMessage": "You lost!"
 }

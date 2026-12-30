@@ -1,4 +1,4 @@
-import { UNIT_TYPES } from '../model/data.js';
+import { LEVELS, UNIT_TYPES } from '../model/data.js';
 import { BOARD_OFFSET_Y, DEPTH } from '../config/sceneConfig.js';
 import {
 	BASE_HEIGHT,
@@ -6,12 +6,21 @@ import {
 	LANDSCAPE_HEIGHT,
 	LANDSCAPE_HUD_Y,
 } from '../config/sceneLayout.js';
+import { GameOptionsMenu } from './GameOptionsMenu.js';
+
+const BOTTOM_CONTROLS_ANCHOR_Y = 778;
+const OUTCOME_WINDOW_SCALE = 1.08;
+const OUTCOME_WINDOW_OFFSET_Y = {
+	portrait: 120,
+	landscape: 60,
+};
 
 export class GameHud {
 	constructor(scene, model, {
 		onRestart,
 		onLevelChange,
 		onOpenLevels,
+		onNextLevel,
 		onToggleMusic,
 		onToggleSfx,
 		isMusicEnabled,
@@ -25,6 +34,7 @@ export class GameHud {
 		this.onRestart = onRestart;
 		this.onLevelChange = onLevelChange;
 		this.onOpenLevels = onOpenLevels;
+		this.onNextLevel = onNextLevel;
 		this.onToggleMusic = onToggleMusic;
 		this.onToggleSfx = onToggleSfx;
 		this.isMusicEnabled = isMusicEnabled;
@@ -32,6 +42,7 @@ export class GameHud {
 		this.playSfx = playSfx;
 		this.localization = localization;
 		this.onToggleLocale = onToggleLocale;
+		this.outcomeAction = this.onOpenLevels;
 	}
 
 	create() {
@@ -50,7 +61,7 @@ export class GameHud {
 		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2, DEPTH.panel);
 		this.sprite(this.top, 'ui/panel.png', 272, BOARD_OFFSET_Y / 2 + 205, DEPTH.panel);
 		this.sprite(this.top, 'ui/logo.png', 272, 56, DEPTH.panel).setScale(0.45);
-		this.sprite(this.bottom, 'ui/panel.png', 272, 645, DEPTH.panel);
+		this.sprite(this.bottom, 'ui/panel.png', 272, 700, DEPTH.panel);
 		this.monitors = [
 			this.drawMonitor(50, 665.5),
 			this.drawMonitor(350, 665.5),
@@ -84,13 +95,10 @@ export class GameHud {
 		this.menuButton = this.createButton(
 			this.menuControl,
 			this.t('menu'),
-			460,
-			104,
+			272,
+			758,
 			() => this.openMenu(),
-			'unused/button_small.png',
 		);
-		this.menuButton.button.setScale(1);
-		this.menuButton.text.setFontSize(16);
 		this.restartButton = this.createButton(
 			this.overlayControls,
 			this.t('restart'),
@@ -98,17 +106,19 @@ export class GameHud {
 			778,
 			this.onRestart,
 		);
-		this.levelsButton = this.createButton(
+		this.outcomeButton = this.createButton(
 			this.overlayControls,
 			this.t('levels'),
 			408,
 			778,
-			this.onOpenLevels,
+			() => this.outcomeAction(),
 		);
-		for (const button of [this.menuButton, this.restartButton, this.levelsButton]) {
+		for (const button of [this.menuButton, this.restartButton, this.outcomeButton]) {
 			button.button.setDepth(DEPTH.overlayControls);
 			button.text.setDepth(DEPTH.overlayControls + 1);
 		}
+		this.setControlVisible(this.restartButton, false);
+		this.setControlVisible(this.outcomeButton, false);
 	}
 
 	createButton(group, label, x, y, callback, asset = 'ui/button.png') {
@@ -146,8 +156,28 @@ export class GameHud {
 		this.missionWindow.setVisible(false);
 		this.menuWindow = this.drawMenuWindow();
 		this.menuWindow.setVisible(false);
-		this.infoWindow = this.drawInfoWindow();
+		this.optionsMenu = new GameOptionsMenu(this.scene, {
+			audioController: {
+				toggleMusic: this.onToggleMusic,
+				toggleSfx: this.onToggleSfx,
+				playSfx: this.playSfx,
+				get musicEnabled() {
+					return this.isMusicEnabled();
+				},
+				get sfxEnabled() {
+					return this.isSfxEnabled();
+				},
+				isMusicEnabled: this.isMusicEnabled,
+				isSfxEnabled: this.isSfxEnabled,
+			},
+			localization: this.localization,
+			onClose: () => this.openMenu(),
+		}).create();
+		this.optionsMenu.group.setVisible(false);
+		this.infoWindow = this.drawOutcomeWindow();
 		this.infoWindow.setVisible(false);
+		this.loseWindow = this.drawOutcomeWindow();
+		this.loseWindow.setVisible(false);
 	}
 
 	drawMissionWindow() {
@@ -171,51 +201,42 @@ export class GameHud {
 
 	drawMenuWindow() {
 		const group = this.scene.add.container(0, 0);
-		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window)
-			.setScale(1, 1.1);
-		this.menuMusicButton = this.createButton(
+		this.sprite(group, 'ui/window_small.png', 272, 490, DEPTH.window)
+			.setScale(1, 1.25);
+		this.menuRestartButton = this.createButton(
 			group,
-			this.menuSettingLabel('music', this.isMusicEnabled()),
+			this.t('restart'),
 			272,
-			300,
-			() => {
-				this.onToggleMusic();
-				this.updateMenuButtons();
-			},
+			390,
+			this.onRestart,
 		);
-		this.menuSfxButton = this.createButton(
+		this.menuLevelsButton = this.createButton(
 			group,
-			this.menuSettingLabel('sfx', this.isSfxEnabled()),
+			this.t('levels'),
 			272,
-			365,
-			() => {
-				this.onToggleSfx();
-				this.updateMenuButtons();
-			},
+			455,
+			this.onOpenLevels,
 		);
-		this.menuLanguageButton = this.createButton(
+		this.menuOptionsButton = this.createButton(
 			group,
-			this.t('language'),
+			this.t('options'),
 			272,
-			430,
-			() => {
-				this.onToggleLocale();
-				this.updateLocalizedText();
-			},
+			520,
+			() => this.openOptions(),
 		);
 		this.closeMenuButton = this.createButton(
 			group,
 			this.t('close'),
 			272,
-			495,
+			585,
 			() => this.closeMenu(),
 			'unused/button_small.png',
 		);
 		this.closeMenuButton.button.setScale(0.7);
 		for (const button of [
-			this.menuMusicButton,
-			this.menuSfxButton,
-			this.menuLanguageButton,
+			this.menuRestartButton,
+			this.menuLevelsButton,
+			this.menuOptionsButton,
 			this.closeMenuButton,
 		]) {
 			button.button.setDepth(DEPTH.windowContent);
@@ -224,39 +245,51 @@ export class GameHud {
 		return group.setDepth(DEPTH.window);
 	}
 
-	drawInfoWindow() {
+	drawOutcomeWindow() {
 		const group = this.scene.add.container(0, 0);
-		const background = this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window);
-		const header = this.sprite(group, 'ui/header.png', 272, 200, DEPTH.window)
-			.setScale(0.72);
+		this.sprite(group, 'ui/window_small.png', 272, 400, DEPTH.window)
+			.setScale(1.2, 1.45);
+		const header = this.sprite(group, 'ui/header.png', 272, 160, DEPTH.window)
+			.setScale(0.864);
 		group.sendToBack(header);
-		const logo = this.sprite(group, 'ui/logo.png', 272, 290, DEPTH.windowContent + 1)
-			.setScale(0.38);
-		const text = this.scene.add.text(270, 375, '', {
+		this.sprite(group, 'ui/logo.png', 272, 268, DEPTH.windowContent + 1)
+			.setScale(0.456);
+		const text = this.scene.add.text(272, 390, '', {
 			align: 'center',
 			color: '#000000',
 			fontFamily: 'Arial',
-			fontSize: '18px',
+			fontSize: '22px',
 			fontStyle: 'bold',
-			lineSpacing: 4,
-			wordWrap: { width: 320 },
-		}).setOrigin(0.5, 0).setDepth(DEPTH.windowContent);
-		group.add(text).setDepth(DEPTH.window);
-		const container = group;
-		container.message = text;
-		return container;
+		}).setOrigin(0.5).setDepth(DEPTH.windowContent);
+		group.add(text);
+		group.message = text;
+		group.restartButton = this.createButton(
+			group,
+			this.t('restart'),
+			272,
+			440,
+			this.onRestart,
+		);
+		group.outcomeButton = this.createButton(
+			group,
+			this.t('levels'),
+			272,
+			510,
+			() => this.outcomeAction(),
+		);
+		for (const button of [group.restartButton, group.outcomeButton]) {
+			button.button.setDepth(DEPTH.windowContent);
+			button.text.setDepth(DEPTH.windowContent + 1);
+		}
+		return group.setDepth(DEPTH.window);
 	}
 
 	layout(layout) {
 		const { width, height } = this.scene.scale;
 		if (layout.landscape) {
 			const topLandscapeOffset = 0;
-			const controlsBottom = Math.max(
-				this.restartButton.button.y
-					+ this.restartButton.button.displayHeight / 2,
-				this.levelsButton.button.y
-					+ this.levelsButton.button.displayHeight / 2,
-			);
+			const controlsBottom = BOTTOM_CONTROLS_ANCHOR_Y
+				+ this.menuButton.button.displayHeight / 2;
 			const bottomY = layout.hudY
 				+ (LANDSCAPE_HEIGHT - LANDSCAPE_HUD_Y - controlsBottom)
 				* layout.hudScale;
@@ -278,20 +311,26 @@ export class GameHud {
 			this.menuControl
 				.setPosition(
 					layout.hudX,
-					layout.hudY + topLandscapeOffset * layout.hudScale,
+					bottomY,
 				)
 				.setScale(layout.hudScale);
 			this.layoutWindow(this.missionWindow, width, height, 300);
-			this.layoutWindow(this.menuWindow, width, height, 400);
-			this.layoutWindow(this.infoWindow, width, height, 400);
+			this.layoutWindow(this.menuWindow, width, height, 490);
+			this.layoutWindow(this.optionsMenu.group, width, height, 490);
+			for (const window of [this.infoWindow, this.loseWindow]) {
+				this.layoutWindow(
+					window,
+					width,
+					height,
+					400,
+					OUTCOME_WINDOW_SCALE,
+				);
+				window.y += OUTCOME_WINDOW_OFFSET_Y.landscape;
+			}
 		} else {
 			const topPortraitOffset = 40;
-			const controlsBottom = Math.max(
-				this.restartButton.button.y
-					+ this.restartButton.button.displayHeight / 2,
-				this.levelsButton.button.y
-					+ this.levelsButton.button.displayHeight / 2,
-			);
+			const controlsBottom = BOTTOM_CONTROLS_ANCHOR_Y
+				+ this.menuButton.button.displayHeight / 2;
 
 			const bottomOffset = BASE_HEIGHT - controlsBottom;
 			this.top
@@ -310,11 +349,27 @@ export class GameHud {
 				)
 				.setScale(layout.scale);
 			this.menuControl
-				.setPosition(layout.x, layout.y + topPortraitOffset * layout.scale)
+				.setPosition(
+					layout.x,
+					layout.y + bottomOffset * layout.scale,
+				)
 				.setScale(layout.scale);
 			this.missionWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
 			this.menuWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
-			this.infoWindow.setPosition(layout.x, layout.y).setScale(layout.scale);
+			this.optionsMenu.group
+				.setPosition(layout.x, layout.y)
+				.setScale(layout.scale);
+			const outcomeScale = layout.scale * OUTCOME_WINDOW_SCALE;
+			for (const window of [this.infoWindow, this.loseWindow]) {
+				window
+					.setPosition(
+						layout.x - 272 * (outcomeScale - layout.scale),
+						layout.y
+							- 400 * (outcomeScale - layout.scale)
+							+ OUTCOME_WINDOW_OFFSET_Y.portrait,
+					)
+					.setScale(outcomeScale);
+			}
 		}
 
 		this.windowBackdrop
@@ -322,8 +377,9 @@ export class GameHud {
 			.setSize(width, height);
 	}
 
-	layoutWindow(window, width, height, anchorY) {
-		const scale = Math.min(1, width / BASE_WIDTH, height / BASE_HEIGHT);
+	layoutWindow(window, width, height, anchorY, windowScale = 1) {
+		const scale = Math.min(1, width / BASE_WIDTH, height / BASE_HEIGHT)
+			* windowScale;
 		window
 			.setPosition(width / 2 - 272 * scale, height / 2 - anchorY * scale)
 			.setScale(scale);
@@ -353,22 +409,45 @@ export class GameHud {
 		monitor.text.setVisible(true);
 	}
 
-	showInfo(message) {
+	showInfo(message, outcome) {
 		this.missionWindow.setVisible(false);
 		this.menuWindow.setVisible(false);
-		this.infoWindow.message.setText(message);
+		this.optionsMenu.group.setVisible(false);
+		this.setControlVisible(this.menuButton, false);
+		const canAdvance = outcome === 'win'
+			&& this.model.levelId < LEVELS.length - 1;
+		this.outcomeButton.text.setText(this.t(canAdvance ? 'next' : 'levels'));
+		this.outcomeAction = canAdvance
+			? this.onNextLevel
+			: this.onOpenLevels;
+		const isLose = outcome === 'lose';
+		this.setControlVisible(this.restartButton, false);
+		this.setControlVisible(this.outcomeButton, false);
+		this.infoWindow.setVisible(!isLose);
+		this.loseWindow.setVisible(isLose);
+		const window = isLose ? this.loseWindow : this.infoWindow;
+		window.message.setText(message);
+		window.outcomeButton.text.setText(this.t(canAdvance ? 'next' : 'levels'));
+		window.restartButton.button.setY(isLose ? 440 : 510);
+		window.restartButton.text.setY(isLose ? 440 : 510);
+		window.outcomeButton.button.setY(isLose ? 510 : 440);
+		window.outcomeButton.text.setY(isLose ? 510 : 440);
 		this.windowBackdrop.setVisible(true);
-		this.infoWindow.setVisible(true);
 	}
 
 	isModalOpen() {
-		return this.missionWindow.visible || this.menuWindow.visible || this.infoWindow.visible;
+		return this.missionWindow.visible
+			|| this.menuWindow.visible
+			|| this.optionsMenu.group.visible
+			|| this.infoWindow.visible
+			|| this.loseWindow.visible;
 	}
 
 	openMenu() {
 		this.missionWindow.setVisible(false);
 		this.infoWindow.setVisible(false);
-		this.updateMenuButtons();
+		this.loseWindow.setVisible(false);
+		this.optionsMenu.group.setVisible(false);
 		this.menuWindow.setVisible(true);
 		this.windowBackdrop.setVisible(true);
 	}
@@ -378,30 +457,38 @@ export class GameHud {
 		this.windowBackdrop.setVisible(false);
 	}
 
-	updateMenuButtons() {
-		this.menuMusicButton.text.setText(
-			this.menuSettingLabel('music', this.isMusicEnabled()),
-		);
-		this.menuSfxButton.text.setText(
-			this.menuSettingLabel('sfx', this.isSfxEnabled()),
-		);
+	openOptions() {
+		this.menuWindow.setVisible(false);
+		this.optionsMenu.group.setVisible(true);
+		this.windowBackdrop.setVisible(true);
 	}
 
 	updateLocalizedText() {
 		this.menuButton.text.setText(this.t('menu'));
 		this.restartButton.text.setText(this.t('restart'));
-		this.levelsButton.text.setText(this.t('levels'));
+		this.outcomeButton.text.setText(this.t(
+			this.outcomeAction === this.onNextLevel ? 'next' : 'levels',
+		));
+		this.menuRestartButton.text.setText(this.t('restart'));
+		this.menuLevelsButton.text.setText(this.t('levels'));
+		this.menuOptionsButton.text.setText(this.t('options'));
 		this.closeMenuButton.text.setText(this.t('close'));
-		this.menuLanguageButton.text.setText(this.t('language'));
+		for (const window of [this.infoWindow, this.loseWindow]) {
+			window.restartButton.text.setText(this.t('restart'));
+			window.outcomeButton.text.setText(this.t(
+				this.outcomeAction === this.onNextLevel ? 'next' : 'levels',
+			));
+		}
+		this.optionsMenu.updateLocalizedText();
 		for (const [index, button] of this.levelButtons.entries()) {
 			button.text.setText(this.t('level', { number: index + 1 }));
 		}
-		this.updateMenuButtons();
 		this.update();
 	}
 
-	menuSettingLabel(key, enabled) {
-		return `${this.t(key)}: ${this.t(enabled ? 'on' : 'off')}`;
+	setControlVisible(control, visible) {
+		control.button.setVisible(visible);
+		control.text.setVisible(visible);
 	}
 
 	t(key, replacements) {
