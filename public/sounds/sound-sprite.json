@@ -32,6 +32,16 @@
       "start": 3.510068,
       "end": 11.510068,
       "loop": true
+    },
+    "strategy-theme": {
+      "start": 11.560068,
+      "end": 19.560068,
+      "loop": true
+    },
+    "battle-theme": {
+      "start": 19.610068,
+      "end": 27.610068,
+      "loop": true
     }
   }
 }

@@ -176,6 +176,78 @@ const sounds = {
 			});
 		}
 	}),
+	'strategy-theme.wav': render(8, (samples) => {
+		const melody = [
+			[0, 261.63], [0.75, 329.63], [1.5, 392], [2.25, 440],
+			[3, 392], [3.5, 329.63], [4, 293.66], [4.75, 349.23],
+			[5.5, 440], [6.25, 392], [7, 349.23],
+		];
+
+		for (const [start, frequency] of melody) {
+			addTone(samples, start, 0.9, frequency, 0.075, {
+				attack: 0.08,
+				decay: 1.1,
+				harmonics: 3,
+			});
+			addTone(samples, start + 0.18, 0.58, frequency * 2, 0.018, {
+				attack: 0.09,
+				decay: 1.8,
+			});
+		}
+
+		[
+			[0, 130.81],
+			[2, 110],
+			[4, 146.83],
+			[6, 110],
+		].forEach(([start, frequency]) => {
+			addTone(samples, start, 1.95, frequency, 0.05, {
+				attack: 0.18,
+				decay: 0.5,
+				harmonics: 2,
+			});
+		});
+	}),
+	'battle-theme.wav': render(8, (samples) => {
+		const melody = [
+			587.33, 698.46, 783.99, 698.46,
+			587.33, 523.25, 587.33, 783.99,
+			880, 783.99, 698.46, 587.33,
+			523.25, 587.33, 698.46, 587.33,
+		];
+
+		melody.forEach((frequency, index) => {
+			const start = index * 0.5;
+			addTone(samples, start, 0.42, frequency, 0.08, {
+				attack: 0.018,
+				decay: 2.5,
+				harmonics: 5,
+			});
+			addTone(samples, start + 0.25, 0.2, frequency, 0.025, {
+				attack: 0.01,
+				decay: 3.5,
+				harmonics: 3,
+			});
+		});
+
+		for (const start of [0, 1, 2, 3, 4, 5, 6, 7]) {
+			addTone(samples, start, 0.72, 73.42, 0.09, {
+				attack: 0.01,
+				decay: 2.1,
+				harmonics: 3,
+			});
+		}
+		for (let beat = 0; beat < 16; beat += 1) {
+			addNoise(
+				samples,
+				beat * 0.5,
+				0.14,
+				beat % 4 === 0 ? 0.035 : 0.018,
+				beat + 41,
+				0.65,
+			);
+		}
+	}),
 };
 
 await mkdir(sourceDirectory, { recursive: true });
@@ -229,6 +301,7 @@ try {
 }
 
 const spritemap = {};
+const musicKeys = new Set(['medieval-theme', 'strategy-theme', 'battle-theme']);
 let cursor = 0;
 for (const [index, name] of soundFiles.entries()) {
 	const key = basename(name, extname(name));
@@ -236,7 +309,7 @@ for (const [index, name] of soundFiles.entries()) {
 	spritemap[key] = {
 		start: Number(cursor.toFixed(6)),
 		end: Number(end.toFixed(6)),
-		...(key === 'medieval-theme' ? { loop: true } : {}),
+		...(musicKeys.has(key) ? { loop: true } : {}),
 	};
 	cursor = end + (index < soundFiles.length - 1 ? spriteGap : 0);
 }

@@ -27,7 +27,7 @@ export class StrategyScene extends Phaser.Scene {
 	constructor() {
 		super('strategy');
 		this.localization = new Localization();
-		this.audioController = new GameAudio(this);
+		this.audioController = new GameAudio(this, 'strategy-theme');
 	}
 
 	preload() {

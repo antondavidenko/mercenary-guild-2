@@ -28,7 +28,7 @@ export class ModeSelectScene extends Phaser.Scene {
 	constructor() {
 		super('mode-select');
 		this.localization = new Localization();
-		this.audioController = new GameAudio(this);
+		this.audioController = new GameAudio(this, 'medieval-theme');
 	}
 
 	init(data = {}) {

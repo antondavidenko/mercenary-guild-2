@@ -23,7 +23,7 @@ export class BattleScene extends Phaser.Scene {
 	constructor() {
 		super('battle');
 		this.currentLevel = 0;
-		this.audioController = new GameAudio(this);
+		this.audioController = new GameAudio(this, 'battle-theme');
 		this.localization = new Localization();
 	}
 

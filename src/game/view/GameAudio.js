@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { loadAudioSettings, saveAudioSettings } from '../settings/audioSettings.js';
 
 export class GameAudio {
-	constructor(scene) {
+	constructor(scene, musicKey = 'medieval-theme') {
 		this.scene = scene;
+		this.musicKey = musicKey;
 		this.loadSettings();
 	}
 
@@ -57,7 +58,7 @@ export class GameAudio {
 				volume: 0.16,
 			});
 		}
-		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play('medieval-theme');
+		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play(this.musicKey);
 	}
 
 	loadSettings() {
