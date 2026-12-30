@@ -13,7 +13,7 @@ import { GameModel } from '../model/GameModel.js';
 import {
 	loadFieldType,
 } from '../settings/fieldTypes.js';
-import { Localization, LOCALES } from '../settings/localization.js';
+import { globalLocalization, LOCALES } from '../settings/localization.js';
 import { loadTeamColors } from '../settings/teamColors.js';
 import { GameAudio } from '../view/GameAudio.js';
 import { GameBoardView } from '../view/GameBoardView.js';
@@ -24,7 +24,7 @@ export class BattleScene extends Phaser.Scene {
 		super('battle');
 		this.currentLevel = 0;
 		this.audioController = new GameAudio(this, 'battle-theme');
-		this.localization = new Localization();
+		this.localization = globalLocalization;
 	}
 
 	init(data = {}) {
@@ -115,9 +115,14 @@ export class BattleScene extends Phaser.Scene {
 		this.board.create((x, y) => this.flow.handleTileClick(x, y));
 		this.hud.create();
 		this.audioController.create();
+		this.unsubscribeLocalization = this.localization.subscribe(() => {
+			this.updatePageLocalization();
+			this.hud.updateLocalizedText();
+		});
 		this.layoutScene();
 		this.scale.on('resize', this.layoutScene, this);
 		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+			this.unsubscribeLocalization();
 			this.scale.off('resize', this.layoutScene, this);
 		});
 		this.hideLoader();

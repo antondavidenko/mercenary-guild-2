@@ -425,15 +425,15 @@
 	},
 	"ui": {
 		"ui/button.png": {
-			"sx": 773,
-			"sy": 405,
+			"sx": 676,
+			"sy": 1153,
 			"tileW": 271,
 			"tileH": 59,
 			"cols": 1
 		},
 		"ui/header.png": {
-			"sx": 1,
-			"sy": 517,
+			"sx": 676,
+			"sy": 720,
 			"tileW": 545,
 			"tileH": 220,
 			"cols": 1
@@ -445,30 +445,58 @@
 			"tileH": 512,
 			"cols": 1
 		},
-		"ui/panel.png": {
+		"ui/lords/blue.png": {
 			"sx": 1,
-			"sy": 741,
+			"sy": 517,
+			"tileW": 333,
+			"tileH": 716,
+			"cols": 1
+		},
+		"ui/lords/green.png": {
+			"sx": 1111,
+			"sy": 1,
+			"tileW": 333,
+			"tileH": 715,
+			"cols": 1
+		},
+		"ui/lords/purple.png": {
+			"sx": 338,
+			"sy": 517,
+			"tileW": 334,
+			"tileH": 715,
+			"cols": 1
+		},
+		"ui/lords/red.png": {
+			"sx": 773,
+			"sy": 1,
+			"tileW": 334,
+			"tileH": 715,
+			"cols": 1
+		},
+		"ui/panel.png": {
+			"sx": 676,
+			"sy": 944,
 			"tileW": 544,
 			"tileH": 205,
 			"cols": 1
 		},
 		"ui/window_small.png": {
-			"sx": 550,
-			"sy": 517,
+			"sx": 549,
+			"sy": 1236,
 			"tileW": 358,
 			"tileH": 263,
 			"cols": 1
 		},
 		"ui/window.png": {
-			"sx": 773,
-			"sy": 1,
+			"sx": 1,
+			"sy": 1237,
 			"tileW": 544,
 			"tileH": 400,
 			"cols": 1
 		},
 		"unused/button_small.png": {
-			"sx": 549,
-			"sy": 784,
+			"sx": 1225,
+			"sy": 720,
 			"tileW": 150,
 			"tileH": 59,
 			"cols": 1

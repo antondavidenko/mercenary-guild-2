@@ -16,6 +16,7 @@ export class Localization {
 		this.storage = storage;
 		this.locale = this.loadLocale();
 		this.dictionaries = {};
+		this.listeners = new Set();
 	}
 
 	loadLocale() {
@@ -30,6 +31,11 @@ export class Localization {
 
 	setDictionaries(dictionaries) {
 		this.dictionaries = dictionaries;
+	}
+
+	subscribe(listener) {
+		this.listeners.add(listener);
+		return () => this.listeners.delete(listener);
 	}
 
 	t(key, replacements = {}) {
@@ -56,6 +62,11 @@ export class Localization {
 		} catch (error) {
 			console.warn(`Unable to save localization setting "${LANGUAGE_SETTING_KEY}".`, error);
 		}
+		for (const listener of this.listeners) {
+			listener(this.locale);
+		}
 		return this.locale;
 	}
 }
+
+export const globalLocalization = new Localization();

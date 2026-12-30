@@ -15,7 +15,8 @@ import {
 	nextFieldType,
 	saveFieldType,
 } from '../settings/fieldTypes.js';
-import { Localization, LOCALES } from '../settings/localization.js';
+import { globalLocalization, LOCALES } from '../settings/localization.js';
+import { subscribeToAudioSettings } from '../settings/audioSettings.js';
 import {
 	TEAM_COLOR_VALUES,
 	loadTeamColors,
@@ -27,7 +28,7 @@ import { GameAudio } from '../view/GameAudio.js';
 export class ModeSelectScene extends Phaser.Scene {
 	constructor() {
 		super('mode-select');
-		this.localization = new Localization();
+		this.localization = globalLocalization;
 		this.audioController = new GameAudio(this, 'medieval-theme');
 	}
 
@@ -73,12 +74,21 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.drawOptionsScreen();
 		this.audioController.create();
 		this.layoutScene();
+		this.unsubscribeLocalization = this.localization.subscribe(() => {
+			this.updatePageLocalization();
+			this.updateLocalizedText();
+		});
+		this.unsubscribeAudioSettings = subscribeToAudioSettings(() => {
+			this.updateOptionsText();
+		});
 		if (this.initialScreen === 'levels') {
 			this.openLevelSelect();
 		}
 
 		this.scale.on('resize', this.layoutScene, this);
 		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+			this.unsubscribeLocalization();
+			this.unsubscribeAudioSettings();
 			this.scale.off('resize', this.layoutScene, this);
 		});
 		this.hideLoader();
@@ -280,12 +290,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			'language',
 			272,
 			520,
-			() => {
-				this.localization.toggleLocale();
-				document.documentElement.lang = this.localization.locale;
-				document.title = this.localization.t('gameTitle');
-				this.updateLocalizedText();
-			},
+			() => this.localization.toggleLocale(),
 		);
 		this.closeOptionsButton = this.createButton(
 			this.optionsScreen,
@@ -475,6 +480,11 @@ export class ModeSelectScene extends Phaser.Scene {
 		this.sfxButton.text.setText(
 			`${this.localization.t('sfx')}: ${this.localization.t(this.audioController.sfxEnabled ? 'on' : 'off')}`,
 		);
+	}
+
+	updatePageLocalization() {
+		document.documentElement.lang = this.localization.locale;
+		document.title = this.localization.t('gameTitle');
 	}
 
 	updateLocalizedText() {

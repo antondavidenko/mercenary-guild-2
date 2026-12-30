@@ -6,6 +6,24 @@ export const STRATEGY_BUILDING_COLORS = [
 	'gray',
 ];
 
+export const STRATEGY_LORD_TURN_ORDER = [
+	'purple',
+	'red',
+	'blue',
+	'green',
+];
+
+export const STRATEGY_LORD_FLAG_SCALES = {
+	active: 0.3,
+	inactive: 0.25,
+};
+
+export const STRATEGY_LORD_FLAGS_LAYOUT = {
+	top: -90,
+	blockY: 132,
+	horizontalCoverage: 0.9,
+};
+
 export const STRATEGY_MAP = {
 	columns: 4,
 	rows: 4,

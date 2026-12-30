@@ -1,35 +1,50 @@
 import Phaser from 'phaser';
-import { loadAudioSettings, saveAudioSettings } from '../settings/audioSettings.js';
+import {
+	getGlobalAudioSettings,
+	subscribeToAudioSettings,
+	updateGlobalAudioSettings,
+} from '../settings/audioSettings.js';
 
 export class GameAudio {
 	constructor(scene, musicKey = 'medieval-theme') {
 		this.scene = scene;
 		this.musicKey = musicKey;
-		this.loadSettings();
+	}
+
+	get musicEnabled() {
+		return getGlobalAudioSettings().musicEnabled;
+	}
+
+	get sfxEnabled() {
+		return getGlobalAudioSettings().sfxEnabled;
 	}
 
 	create() {
-		this.loadSettings();
-		this.startBackgroundMusic();
+		this.unsubscribeSettings = subscribeToAudioSettings(
+			() => this.applySettings(),
+		);
+		this.applySettings();
 		this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+			this.unsubscribeSettings();
 			this.backgroundMusic?.stop();
 			this.backgroundMusic = null;
 		});
 	}
 
 	toggleMusic() {
-		this.musicEnabled = !this.musicEnabled;
-		saveAudioSettings(this);
+		updateGlobalAudioSettings({ musicEnabled: !this.musicEnabled });
+	}
+
+	applySettings() {
 		if (this.musicEnabled) {
-			this.startBackgroundMusic();
+			if (this.scene.sys.isActive()) this.startBackgroundMusic();
 		} else {
 			this.backgroundMusic?.stop();
 		}
 	}
 
 	toggleSfx() {
-		this.sfxEnabled = !this.sfxEnabled;
-		saveAudioSettings(this);
+		updateGlobalAudioSettings({ sfxEnabled: !this.sfxEnabled });
 	}
 
 	playSfx(key, volume, options = {}) {
@@ -51,7 +66,7 @@ export class GameAudio {
 	}
 
 	ensureBackgroundMusic() {
-		if (!this.musicEnabled) return;
+		if (!this.musicEnabled || !this.scene.sys.isActive()) return;
 		if (!this.backgroundMusic) {
 			this.backgroundMusic = this.scene.sound.addAudioSprite('game-sounds', {
 				loop: true,
@@ -59,11 +74,5 @@ export class GameAudio {
 			});
 		}
 		if (!this.backgroundMusic.isPlaying) this.backgroundMusic.play(this.musicKey);
-	}
-
-	loadSettings() {
-		const settings = loadAudioSettings();
-		this.musicEnabled = settings.musicEnabled;
-		this.sfxEnabled = settings.sfxEnabled;
 	}
 }

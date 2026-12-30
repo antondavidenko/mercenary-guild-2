@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
 	AUDIO_SETTINGS_KEYS,
+	getGlobalAudioSettings,
 	loadAudioSettings,
 	saveAudioSettings,
+	subscribeToAudioSettings,
+	updateGlobalAudioSettings,
 } from '../src/game/settings/audioSettings.js';
 import { GameBoardView } from '../src/game/view/GameBoardView.js';
 import {
@@ -35,6 +38,11 @@ import {
 } from '../src/game/settings/difficulty.js';
 import { DARK_TILE_TINT } from '../src/game/config/sceneConfig.js';
 import {
+	STRATEGY_LORD_FLAG_SCALES,
+	STRATEGY_LORD_FLAGS_LAYOUT,
+	STRATEGY_LORD_TURN_ORDER,
+} from '../src/game/config/strategyMap.js';
+import {
 	DEFAULT_TEAM_COLORS,
 	TEAM_COLOR_SETTING_KEYS,
 	loadTeamColors,
@@ -58,6 +66,19 @@ test('defines the strategic building catalog in profit tiers', () => {
 			{ name: 'Farm', profit: 'smallest', assetName: 'farm' },
 		],
 	);
+});
+
+test('defines strategy lord flags in turn order with an enlarged active state', () => {
+	assert.deepEqual(
+		STRATEGY_LORD_TURN_ORDER,
+		['purple', 'red', 'blue', 'green'],
+	);
+	assert.ok(
+		STRATEGY_LORD_FLAG_SCALES.active
+			> STRATEGY_LORD_FLAG_SCALES.inactive,
+	);
+	assert.equal(STRATEGY_LORD_FLAGS_LAYOUT.top, 20);
+	assert.equal(STRATEGY_LORD_FLAGS_LAYOUT.horizontalCoverage, 0.9);
 });
 
 test('lays out the portrait game without changing its composition', () => {
@@ -490,6 +511,22 @@ test('loads and saves audio settings', () => {
 	});
 });
 
+test('notifies every subscriber when global audio settings change', () => {
+	const original = getGlobalAudioSettings();
+	const updates = [];
+	const unsubscribe = subscribeToAudioSettings((settings) => {
+		updates.push(settings);
+	});
+
+	updateGlobalAudioSettings({ musicEnabled: !original.musicEnabled });
+	assert.equal(getGlobalAudioSettings().musicEnabled, !original.musicEnabled);
+	assert.equal(updates.at(-1).musicEnabled, !original.musicEnabled);
+
+	unsubscribe();
+	updateGlobalAudioSettings(original);
+	assert.equal(updates.length, 1);
+});
+
 test('loads, switches, and saves localization settings', () => {
 	const values = new Map([[LANGUAGE_SETTING_KEY, 'uk']]);
 	const storage = {
@@ -507,6 +544,21 @@ test('loads, switches, and saves localization settings', () => {
 	assert.equal(localization.toggleLocale(), 'en');
 	assert.equal(localization.t('language'), 'LANGUAGE');
 	assert.equal(values.get(LANGUAGE_SETTING_KEY), 'en');
+});
+
+test('notifies localization subscribers and supports unsubscribe', () => {
+	const localization = new Localization({
+		getItem: () => 'en',
+		setItem: () => {},
+	});
+	const locales = [];
+	const unsubscribe = localization.subscribe((locale) => locales.push(locale));
+
+	localization.toggleLocale();
+	unsubscribe();
+	localization.toggleLocale();
+
+	assert.deepEqual(locales, ['uk']);
 });
 
 test('falls back to English when a translation is missing', () => {

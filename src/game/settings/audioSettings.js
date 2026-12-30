@@ -47,3 +47,23 @@ export function saveAudioSettings({ musicEnabled, sfxEnabled }, storage = browse
 	writeBoolean(storage, AUDIO_SETTINGS_KEYS.music, musicEnabled);
 	writeBoolean(storage, AUDIO_SETTINGS_KEYS.sfx, sfxEnabled);
 }
+
+const globalAudioSettings = loadAudioSettings();
+const globalAudioListeners = new Set();
+
+export function getGlobalAudioSettings() {
+	return { ...globalAudioSettings };
+}
+
+export function subscribeToAudioSettings(listener) {
+	globalAudioListeners.add(listener);
+	return () => globalAudioListeners.delete(listener);
+}
+
+export function updateGlobalAudioSettings(changes) {
+	Object.assign(globalAudioSettings, changes);
+	saveAudioSettings(globalAudioSettings);
+	for (const listener of globalAudioListeners) {
+		listener({ ...globalAudioSettings });
+	}
+}

@@ -10,14 +10,17 @@ import {
 } from '../config/sceneLayout.js';
 import {
 	STRATEGY_BUILDING_COLORS,
+	STRATEGY_LORD_FLAG_SCALES,
+	STRATEGY_LORD_FLAGS_LAYOUT,
+	STRATEGY_LORD_TURN_ORDER,
 	STRATEGY_MAP,
 } from '../config/strategyMap.js';
 import { BUILDING_TYPES } from '../model/data.js';
-import { Localization, LOCALES } from '../settings/localization.js';
+import { globalLocalization, LOCALES } from '../settings/localization.js';
 import { GameAudio } from '../view/GameAudio.js';
 
 const STRATEGY_FIELD_LANDSCAPE_OFFSET_Y = -24;
-const STRATEGY_FIELD_PORTRAIT_OFFSET_Y = 140;
+const STRATEGY_FIELD_PORTRAIT_OFFSET_Y = 170;
 const STRATEGY_PLANE_WIDTH = 278;
 const STRATEGY_PLANE_HEIGHT = 190;
 const STRATEGY_PLANE_ORIGIN_Y = 80 / STRATEGY_PLANE_HEIGHT;
@@ -26,8 +29,15 @@ const STRATEGY_BUILDING_SURFACE_OFFSET = 34.1;
 export class StrategyScene extends Phaser.Scene {
 	constructor() {
 		super('strategy');
-		this.localization = new Localization();
+		this.localization = globalLocalization;
 		this.audioController = new GameAudio(this, 'strategy-theme');
+	}
+
+	init(data = {}) {
+		const selectedColor = data.teamColors?.player;
+		this.activeLord = STRATEGY_LORD_TURN_ORDER.includes(selectedColor)
+			? selectedColor
+			: STRATEGY_LORD_TURN_ORDER[0];
 	}
 
 	preload() {
@@ -64,12 +74,19 @@ export class StrategyScene extends Phaser.Scene {
 		this.middleHud = this.add.container(0, 0).setDepth(DEPTH.panel);
 		this.bottomHud = this.add.container(0, 0).setDepth(DEPTH.hud);
 		this.drawField();
+		this.drawLordFlags();
 		this.drawHud();
 		this.audioController.create();
+		this.unsubscribeLocalization = this.localization.subscribe(() => {
+			document.documentElement.lang = this.localization.locale;
+			document.title = this.localization.t('gameTitle');
+			this.menuButtonText.setText(this.localization.t('menu'));
+		});
 		this.layoutScene();
 
 		this.scale.on('resize', this.layoutScene, this);
 		this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+			this.unsubscribeLocalization();
 			this.scale.off('resize', this.layoutScene, this);
 		});
 		this.hideLoader();
@@ -111,6 +128,62 @@ export class StrategyScene extends Phaser.Scene {
 				.setY(position.y + STRATEGY_BUILDING_SURFACE_OFFSET)
 				.setDepth(DEPTH.units + position.y);
 			this.fieldRoot.add(building);
+		}
+	}
+
+	drawLordFlags() {
+		this.lordFlags = new Map();
+		this.lordFlagsRoot = this.add.container(
+			0,
+			STRATEGY_LORD_FLAGS_LAYOUT.blockY,
+		).setDepth(DEPTH.hud);
+
+		for (const [index, color] of STRATEGY_LORD_TURN_ORDER.entries()) {
+			const flag = this.add.image(
+				index,
+				STRATEGY_LORD_FLAGS_LAYOUT.top,
+				'strategy-ui-sheet',
+				`ui/lords/${color}.png`,
+			)
+				.setOrigin(0.5, 0);
+			this.lordFlagsRoot.add(flag);
+			this.lordFlags.set(color, flag);
+		}
+		this.fieldRoot.add(this.lordFlagsRoot);
+		this.setActiveLord(this.activeLord);
+	}
+
+	setActiveLord(color) {
+		if (!STRATEGY_LORD_TURN_ORDER.includes(color)) {
+			throw new RangeError(`Unknown strategy lord color: ${color}`);
+		}
+		this.activeLord = color;
+		for (const [flagColor, flag] of this.lordFlags) {
+			const active = flagColor === color;
+			flag
+				.setScale(
+					active
+						? STRATEGY_LORD_FLAG_SCALES.active
+						: STRATEGY_LORD_FLAG_SCALES.inactive,
+				)
+				.setDepth(active ? 2 : 1);
+		}
+		this.layoutLordFlags();
+	}
+
+	layoutLordFlags() {
+		const flags = STRATEGY_LORD_TURN_ORDER.map((color) =>
+			this.lordFlags.get(color)
+		);
+		const occupiedWidth = STRATEGY_MAP.columns * STRATEGY_MAP.tileWidth
+			* STRATEGY_LORD_FLAGS_LAYOUT.horizontalCoverage;
+		const flagWidth = flags.reduce((total, flag) => total + flag.displayWidth, 0);
+		const gap = (occupiedWidth - flagWidth) / (flags.length - 1);
+		let left = (STRATEGY_MAP.columns * STRATEGY_MAP.tileWidth - occupiedWidth) / 2;
+
+		for (const flag of flags) {
+			flag.x = left + flag.displayWidth / 2;
+			left += flag.displayWidth + gap;
 		}
 	}
 
@@ -159,6 +232,7 @@ export class StrategyScene extends Phaser.Scene {
 			fontSize: '18px',
 			fontStyle: 'bold',
 		}).setOrigin(0.5).setDepth(DEPTH.controls + 1);
+		this.menuButtonText = text;
 		this.bottomHud.add(text);
 		button.on('pointerdown', () => {
 			this.audioController.playSfx('button', 0.35);
