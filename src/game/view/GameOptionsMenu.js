@@ -45,7 +45,7 @@ export class GameOptionsMenu {
 			272,
 			585,
 			() => this.onClose(),
-			'unused/button_small.png',
+			'ui/button_small.png',
 		);
 		this.closeButton.button.setScale(0.7);
 		this.unsubscribeAudioSettings = subscribeToAudioSettings(() => {

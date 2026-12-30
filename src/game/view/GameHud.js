@@ -230,7 +230,7 @@ export class GameHud {
 			272,
 			585,
 			() => this.closeMenu(),
-			'unused/button_small.png',
+			'ui/button_small.png',
 		);
 		this.closeMenuButton.button.setScale(0.7);
 		for (const button of [

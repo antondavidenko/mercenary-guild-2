@@ -424,6 +424,13 @@
 		}
 	},
 	"ui": {
+		"ui/button_small.png": {
+			"sx": 1225,
+			"sy": 720,
+			"tileW": 150,
+			"tileH": 59,
+			"cols": 1
+		},
 		"ui/button.png": {
 			"sx": 676,
 			"sy": 1153,
@@ -492,13 +499,6 @@
 			"sy": 1237,
 			"tileW": 544,
 			"tileH": 400,
-			"cols": 1
-		},
-		"unused/button_small.png": {
-			"sx": 1225,
-			"sy": 720,
-			"tileW": 150,
-			"tileH": 59,
 			"cols": 1
 		}
 	},

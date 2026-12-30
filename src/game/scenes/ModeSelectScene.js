@@ -181,7 +181,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			272,
 			665,
 			() => this.closeTactical(),
-			'unused/button_small.png',
+			'ui/button_small.png',
 		);
 		this.backButton.button.setScale(0.7);
 		this.tacticalScreen.setVisible(false);
@@ -207,7 +207,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			272,
 			665,
 			() => this.openTactical(),
-			'unused/button_small.png',
+			'ui/button_small.png',
 		);
 		this.levelBackButton.button.setScale(0.7);
 		this.levelSelectScreen.setVisible(false);
@@ -245,7 +245,7 @@ export class ModeSelectScene extends Phaser.Scene {
 			272,
 			595,
 			() => this.closeStrategy(),
-			'unused/button_small.png',
+			'ui/button_small.png',
 		);
 		this.strategyBackButton.button.setScale(0.7);
 		this.strategyScreen.setVisible(false);
